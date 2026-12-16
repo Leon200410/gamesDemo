@@ -1,11 +1,11 @@
 import { sound } from './sound.js';
 
 /**
- * Mounts a compact floating telemetry HUD displaying live FPS, frame time,
- * rendering engine tag, audio mute toggle, and conditional back-to-hub link.
+ * Mounts a sleek floating obsidian-gold telemetry pill displaying live FPS,
+ * frame time, 3D rendering engine tag, audio mute toggle, and conditional back-to-hub link.
  */
 export function mountPerfHud({
-  engineLabel = 'Canvas 2D',
+  engineLabel = 'Three.js PBR',
   backHref = '../../index.html',
   position = 'top-right',
 } = {}) {
@@ -24,17 +24,17 @@ export function mountPerfHud({
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    padding: '6px 10px',
+    padding: '6px 12px',
     borderRadius: '999px',
-    background: 'rgba(12, 16, 26, 0.78)',
-    backdropFilter: 'blur(10px)',
-    WebkitBackdropFilter: 'blur(10px)',
-    border: '1px solid rgba(255, 255, 255, 0.14)',
-    color: '#E5E7EB',
+    background: 'rgba(10, 14, 24, 0.72)',
+    backdropFilter: 'blur(12px)',
+    WebkitBackdropFilter: 'blur(12px)',
+    border: '1px solid rgba(251, 191, 36, 0.25)',
+    color: '#F1F5F9',
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-    fontSize: '12px',
+    fontSize: '11px',
     lineHeight: '1',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.28)',
+    boxShadow: '0 8px 28px rgba(0, 0, 0, 0.42)',
     userSelect: 'none',
   });
 
@@ -43,20 +43,20 @@ export function mountPerfHud({
   if (inDemo) {
     const backLink = document.createElement('a');
     backLink.href = backHref;
-    backLink.textContent = '← 返回大厅';
+    backLink.textContent = '← 大厅';
     Object.assign(backLink.style, {
-      color: '#93C5FD',
+      color: '#FDE68A',
       textDecoration: 'none',
       fontFamily: '"PingFang SC", "Microsoft YaHei", sans-serif',
-      fontWeight: '600',
+      fontWeight: '700',
       paddingRight: '8px',
-      borderRight: '1px solid rgba(255,255,255,0.16)',
+      borderRight: '1px solid rgba(251, 191, 36, 0.22)',
     });
     backLink.addEventListener('mouseenter', () => {
-      backLink.style.color = '#DBEAFE';
+      backLink.style.color = '#FFFBEB';
     });
     backLink.addEventListener('mouseleave', () => {
-      backLink.style.color = '#93C5FD';
+      backLink.style.color = '#FDE68A';
     });
     hud.appendChild(backLink);
   }
@@ -86,7 +86,7 @@ export function mountPerfHud({
     borderRadius: '999px',
     color: '#F8FAFC',
     cursor: 'pointer',
-    fontSize: '12px',
+    fontSize: '11px',
     padding: '3px 7px',
     lineHeight: '1.1',
   });

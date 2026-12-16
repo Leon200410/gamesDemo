@@ -1,12 +1,17 @@
+import artAttack from '../../../shared/art/card-attack.jpg';
+import artDefense from '../../../shared/art/card-defense.jpg';
+import artPoison from '../../../shared/art/card-poison.jpg';
+import artArcane from '../../../shared/art/card-arcane.jpg';
+
 export const CARD_POOL = [
   {
     id: 'crimson_slash',
     name: '绯红斩击',
     cost: 1,
     type: '攻击',
-    art: '🗡️',
+    artUrl: artAttack,
     vfx: 'slash',
-    desc: '对目标造成 7 点伤害。',
+    desc: '造成 7 点伤害。',
     effect: { damage: 7 },
   },
   {
@@ -14,7 +19,7 @@ export const CARD_POOL = [
     name: '晶盾壁垒',
     cost: 1,
     type: '防御',
-    art: '🛡️',
+    artUrl: artDefense,
     vfx: 'shield',
     desc: '获得 7 点护盾。',
     effect: { shield: 7 },
@@ -24,9 +29,9 @@ export const CARD_POOL = [
     name: '剧毒魅影',
     cost: 1,
     type: '诡计',
-    art: '🧪',
+    artUrl: artPoison,
     vfx: 'poison',
-    desc: '造成 4 点伤害并施加 3 层中毒。',
+    desc: '造成 4 伤并施加 3 中毒。',
     effect: { damage: 4, poison: 3 },
   },
   {
@@ -34,9 +39,9 @@ export const CARD_POOL = [
     name: '嗜血契约',
     cost: 2,
     type: '攻击',
-    art: '🍷',
+    artUrl: artAttack,
     vfx: 'slash',
-    desc: '造成 10 点伤害并恢复 4 点生命。',
+    desc: '造成 10 伤并回 4 血。',
     effect: { damage: 10, heal: 4 },
   },
   {
@@ -44,9 +49,9 @@ export const CARD_POOL = [
     name: '灵感洞察',
     cost: 1,
     type: '策略',
-    art: '🔮',
+    artUrl: artArcane,
     vfx: 'buff',
-    desc: '抽取 2 张牌并恢复 1 点能量。',
+    desc: '抽 2 张牌并 +1 能量。',
     effect: { draw: 2, energy: 1 },
   },
   {
@@ -54,7 +59,7 @@ export const CARD_POOL = [
     name: '破甲重击',
     cost: 2,
     type: '重击',
-    art: '⚡',
+    artUrl: artAttack,
     vfx: 'slash',
     desc: '造成 14 点高额伤害。',
     effect: { damage: 14 },
@@ -64,9 +69,9 @@ export const CARD_POOL = [
     name: '战术格挡',
     cost: 0,
     type: '防御',
-    art: '🔰',
+    artUrl: artDefense,
     vfx: 'shield',
-    desc: '0 费快速获得 4 点护盾。',
+    desc: '0 费获得 4 点护盾。',
     effect: { shield: 4 },
   },
   {
@@ -74,9 +79,9 @@ export const CARD_POOL = [
     name: '霓虹风暴',
     cost: 2,
     type: '控场',
-    art: '🌪️',
+    artUrl: artArcane,
     vfx: 'slash',
-    desc: '造成 8 点伤害，使敌方脆弱 2 回合（受伤 +50%）。',
+    desc: '8 伤并使敌脆弱 2 回合。',
     effect: { damage: 8, vuln: 2 },
   },
 ];

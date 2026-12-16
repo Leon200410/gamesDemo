@@ -1,23 +1,32 @@
-import { Application, Container, Graphics, Text } from 'pixi.js';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import gsap from 'gsap';
+import { createThreeStudio } from '../../../shared/three-studio.js';
+import {
+  createMarbleStageTexture,
+  createGlowSpriteTexture,
+  loadFeatheredPortraitTexture,
+} from '../../../shared/textures.js';
 import { mountPerfHud } from '../../../shared/perf-hud.js';
 import { sound } from '../../../shared/sound.js';
+import lunaIdolUrl from '../../../shared/art/luna-idol.jpg';
 
-mountPerfHud({ engineLabel: 'WebGL2 · PixiJS v8' });
+mountPerfHud({ engineLabel: 'Three.js PBR + Bloom' });
 
-const SAVE_KEY = 'gamesDemo_idle_raising_v1';
+const SAVE_KEY = 'gamesDemo_idle_raising_v2';
 
 const STAGE_TIERS = [
-  { name: '练习室', threshold: 150, beamColor: 0xa78bfa, auraColor: 0xf472b6, mult: 1 },
-  { name: '爵士酒廊', threshold: 700, beamColor: 0xfbbf24, auraColor: 0xfb7185, mult: 1.5 },
-  { name: '午夜剧院', threshold: 2600, beamColor: 0x38bdf8, auraColor: 0xc084fc, mult: 2.2 },
-  { name: '星穹殿堂', threshold: 999999, beamColor: 0xfde047, auraColor: 0xf472b6, mult: 3.2 },
+  { name: '练习室', threshold: 150, beamHex: 0xa78bfa, auraHex: 0xf472b6, mult: 1 },
+  { name: '爵士酒廊', threshold: 700, beamHex: 0xfbbf24, auraHex: 0xfb7185, mult: 1.5 },
+  { name: '午夜剧院', threshold: 2600, beamHex: 0x38bdf8, auraHex: 0xc084fc, mult: 2.2 },
+  { name: '星穹殿堂', threshold: 999999, beamHex: 0xfde047, auraHex: 0xf472b6, mult: 3.2 },
 ];
 
 const TRACKS = [
-  { id: 'vocal', name: '声乐特训', baseCost: 25, growth: 1.48, rate: 2.5, tapBonus: 1 },
-  { id: 'poise', name: '舞台仪态', baseCost: 75, growth: 1.52, rate: 7.0, tapBonus: 2 },
-  { id: 'couture', name: '高定造型', baseCost: 210, growth: 1.56, rate: 19.0, tapBonus: 4 },
-  { id: 'gala', name: '商业通告', baseCost: 560, growth: 1.62, rate: 52.0, tapBonus: 8 },
+  { id: 'vocal', name: '声乐特训', icon: '🎤', baseCost: 25, growth: 1.48, rate: 2.5, tapBonus: 1 },
+  { id: 'poise', name: '舞台仪态', icon: '💡', baseCost: 75, growth: 1.52, rate: 7.0, tapBonus: 2 },
+  { id: 'couture', name: '高定造型', icon: '💎', baseCost: 210, growth: 1.56, rate: 19.0, tapBonus: 4 },
+  { id: 'gala', name: '商业通告', icon: '🏆', baseCost: 560, growth: 1.62, rate: 52.0, tapBonus: 8 },
 ];
 
 function defaultState() {
@@ -49,7 +58,7 @@ function saveState() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch {
-    // ignore quota errors
+    // ignore
   }
 }
 
@@ -74,8 +83,9 @@ function getTrackCost(track) {
   return Math.floor(track.baseCost * Math.pow(track.growth, lv));
 }
 
-// DOM refs
-const stageEl = document.getElementById('pixi-stage');
+// DOM Refs
+const container = document.getElementById('scene-container');
+const popupsLayer = document.getElementById('popups-layer');
 const tierPillEl = document.getElementById('stage-tier-pill');
 const tapPowerEl = document.getElementById('tap-power-val');
 const affinityTextEl = document.getElementById('affinity-text');
@@ -106,16 +116,317 @@ function formatNum(n) {
   return String(Math.floor(n));
 }
 
+// 3D Stage Scene
+const studio = createThreeStudio(container, {
+  background: 0x090714,
+  fogColor: 0x090714,
+  fogDensity: 0.025,
+  fov: 44,
+  cameraPos: [0, 4.1, 12.6],
+  bloomStrength: 0.48,
+  bloomThreshold: 0.8,
+  bloomRadius: 0.35,
+});
+
+const { scene, camera } = studio;
+
+const controls = new OrbitControls(camera, studio.renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.target.set(0, 1.3, 0);
+controls.minDistance = 6.5;
+controls.maxDistance = 16;
+controls.maxPolarAngle = Math.PI / 2.08;
+controls.minPolarAngle = 0.25;
+
+// Stage Lighting
+const ambient = new THREE.AmbientLight(0xd8b4fe, 0.7);
+scene.add(ambient);
+
+const frontKey = new THREE.DirectionalLight(0xfff1f2, 1.4);
+frontKey.position.set(4, 9, 8);
+frontKey.castShadow = true;
+scene.add(frontKey);
+
+const stageSpotA = new THREE.PointLight(0xf472b6, 3.2, 18);
+stageSpotA.position.set(-4.5, 5, 2.5);
+const stageSpotB = new THREE.PointLight(0xa78bfa, 3.2, 18);
+stageSpotB.position.set(4.5, 5, 2.5);
+scene.add(stageSpotA, stageSpotB);
+
+// Circular Marble Concert Deck
+const marbleTex = createMarbleStageTexture();
+const deckMat = new THREE.MeshStandardMaterial({
+  map: marbleTex,
+  roughness: 0.2,
+  metalness: 0.35,
+});
+const deck = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.6, 0.5, 48), deckMat);
+deck.position.y = -0.25;
+deck.receiveShadow = true;
+scene.add(deck);
+
+const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.22 });
+const deckRim = new THREE.Mesh(new THREE.TorusGeometry(5.22, 0.08, 12, 64), goldTrimMat);
+deckRim.rotation.x = Math.PI / 2;
+deckRim.position.y = 0.02;
+scene.add(deckRim);
+
+// Concentric glowing equalizer rings
+const eqRings = [];
+for (let i = 0; i < 3; i += 1) {
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.65 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7 + i * 1.1, 0.025, 8, 64), ringMat);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.03;
+  scene.add(ring);
+  eqRings.push(ring);
+}
+
+// Volumetric Spotlight Cones with soft vertical fade alpha map (no hard bottom edge)
+function createBeamAlphaTex() {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.55, '#888888');
+  g.addColorStop(1, '#000000');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 256);
+  return new THREE.CanvasTexture(c);
+}
+const beamAlpha = createBeamAlphaTex();
+const beamGeo = new THREE.CylinderGeometry(0.14, 2.2, 9.5, 24, 1, true);
+beamGeo.translate(0, -4.75, 0);
+const beamMatL = new THREE.MeshBasicMaterial({
+  color: 0xa78bfa,
+  alphaMap: beamAlpha,
+  transparent: true,
+  opacity: 0.16,
+  side: THREE.DoubleSide,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+});
+const beamMatR = beamMatL.clone();
+const beamL = new THREE.Mesh(beamGeo, beamMatL);
+beamL.position.set(-4.2, 7.6, -1.5);
+const beamR = new THREE.Mesh(beamGeo, beamMatR);
+beamR.position.set(4.2, 7.6, -1.5);
+scene.add(beamL, beamR);
+
+// Centerpiece: Feathered 3D Hologram Showcase of Luna
+const divaGroup = new THREE.Group();
+divaGroup.position.set(0, 2.35, 0);
+scene.add(divaGroup);
+
+const lunaTex = loadFeatheredPortraitTexture(lunaIdolUrl, { fadeStart: 0.5, fadeEnd: 0.94, keyDark: true });
+const lunaPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(3.4, 4.4),
+  new THREE.MeshBasicMaterial({
+    map: lunaTex,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  }),
+);
+divaGroup.add(lunaPlane);
+
+const haloMat = new THREE.MeshStandardMaterial({
+  color: 0xfde047,
+  emissive: 0xf472b6,
+  emissiveIntensity: 1.35,
+  metalness: 0.85,
+  roughness: 0.15,
+});
+const divaHalo = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.035, 10, 64), haloMat);
+divaHalo.position.set(0, 0.1, -0.55);
+divaGroup.add(divaHalo);
+
+// Physical 3D Upgrade Props Group (populated by track levels!)
+const propsGroup = new THREE.Group();
+scene.add(propsGroup);
+const diamondSatellites = [];
+
+function rebuildStageProps() {
+  while (propsGroup.children.length) propsGroup.remove(propsGroup.children[0]);
+  diamondSatellites.length = 0;
+
+  const tierCfg = STAGE_TIERS[state.tier];
+  beamMatL.color.setHex(tierCfg.beamHex);
+  beamMatR.color.setHex(tierCfg.auraHex);
+  stageSpotA.color.setHex(tierCfg.auraHex);
+  stageSpotB.color.setHex(tierCfg.beamHex);
+  eqRings.forEach((r, i) => r.material.color.setHex(i % 2 === 0 ? tierCfg.auraHex : tierCfg.beamHex));
+
+  // 1. 声乐特训 -> Golden vintage mic stand at front right
+  if (state.levels.vocal > 0) {
+    const micGroup = new THREE.Group();
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.85, 10), goldTrimMat);
+    stand.position.y = 0.92;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.08, 16), goldTrimMat);
+    base.position.y = 0.04;
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 14, 14),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 1.2 }),
+    );
+    head.position.y = 1.9;
+    micGroup.add(stand, base, head);
+    micGroup.position.set(1.35, 0, 1.35);
+    propsGroup.add(micGroup);
+  }
+
+  // 2. 舞台仪态 -> Perimeter glowing lighting truss towers
+  const poiseLv = state.levels.poise || 0;
+  if (poiseLv > 0) {
+    const towerCount = Math.min(4, 1 + poiseLv);
+    for (let i = 0; i < towerCount; i += 1) {
+      const a = (Math.PI * 2 * i) / 4 + Math.PI / 4;
+      const h = 2.6 + Math.min(2.2, poiseLv * 0.35);
+      const tower = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, h, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.25 }),
+      );
+      tower.position.set(Math.cos(a) * 4.2, h / 2, Math.sin(a) * 4.2);
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 12, 12),
+        new THREE.MeshBasicMaterial({ color: tierCfg.beamHex }),
+      );
+      bulb.position.set(tower.position.x, h + 0.15, tower.position.z);
+      propsGroup.add(tower, bulb);
+    }
+  }
+
+  // 3. 高定造型 -> Orbiting crystal diamonds around Luna
+  const coutureLv = state.levels.couture || 0;
+  if (coutureLv > 0) {
+    const count = Math.min(8, 2 + coutureLv);
+    const crystalGeo = new THREE.OctahedronGeometry(0.2, 0);
+    const crystalMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf472b6,
+      emissive: 0xdb2777,
+      emissiveIntensity: 1.1,
+      roughness: 0.1,
+      metalness: 0.2,
+    });
+    for (let i = 0; i < count; i += 1) {
+      const mesh = new THREE.Mesh(crystalGeo, crystalMat);
+      propsGroup.add(mesh);
+      diamondSatellites.push({
+        mesh,
+        angle: (Math.PI * 2 * i) / count,
+        radius: 2.35,
+        yBase: 2.1 + (i % 2) * 0.7,
+      });
+    }
+  }
+
+  // 4. 商业通告 -> Golden VIP marquee obelisks in back arc
+  const galaLv = state.levels.gala || 0;
+  if (galaLv > 0) {
+    [-2.8, 2.8].forEach((px) => {
+      const pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.26, 3.2, 8),
+        goldTrimMat,
+      );
+      pillar.position.set(px, 1.6, -2.9);
+      const neonRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.45, 0.04, 8, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfde047 }),
+      );
+      neonRing.position.set(px, 3.55, -2.9);
+      propsGroup.add(pillar, neonRing);
+    });
+  }
+}
+
+// 3D Sparkle Particles for Taps
+const glowTex = createGlowSpriteTexture('#fbcfe8');
+const tapParticles = [];
+function spawn3DCheerBurst(worldPoint) {
+  for (let i = 0; i < 14; i += 1) {
+    const sp = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTex,
+        color: i % 2 === 0 ? 0xf472b6 : 0xfde047,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+      }),
+    );
+    sp.position.copy(worldPoint);
+    sp.scale.setScalar(0.32 + Math.random() * 0.25);
+    scene.add(sp);
+    tapParticles.push({
+      mesh: sp,
+      vx: (Math.random() - 0.5) * 3.2,
+      vy: 1.8 + Math.random() * 2.8,
+      vz: (Math.random() - 0.5) * 3.2,
+      life: 1,
+    });
+  }
+}
+
+function spawnScreenPopup(worldPoint, label) {
+  const proj = studio.projectToScreen(worldPoint);
+  const el = document.createElement('div');
+  el.className = 'float-popup';
+  el.textContent = label;
+  el.style.left = `${proj.x}px`;
+  el.style.top = `${proj.y}px`;
+  popupsLayer.appendChild(el);
+  gsap.to(el, {
+    y: -52,
+    opacity: 0,
+    scale: 1.2,
+    duration: 0.85,
+    ease: 'power2.out',
+    onComplete: () => el.remove(),
+  });
+}
+
+// Click vs Drag distinction on OrbitControls canvas
+let pointerDownPos = null;
+studio.renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointerDownPos = { x: e.clientX, y: e.clientY };
+});
+
+studio.renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!pointerDownPos) return;
+  const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  pointerDownPos = null;
+  if (dist >= 6) return;
+
+  const gain = getTapPower();
+  state.charm += gain;
+  sound.playPop();
+
+  const hitWorld = new THREE.Vector3((Math.random() - 0.5) * 1.4, 2.4 + Math.random() * 0.8, 0.8);
+  spawn3DCheerBurst(hitWorld);
+  spawnScreenPopup(hitWorld, `💖 +${gain}`);
+
+  gsap.fromTo(
+    divaGroup.scale,
+    { x: 1.09, y: 0.94, z: 1.09 },
+    { x: 1, y: 1, z: 1, duration: 0.34, ease: 'elastic.out(1, 0.45)', overwrite: true },
+  );
+  updateUI();
+});
+
+// UI Rendering
 function renderUpgrades() {
   upgradeListEl.innerHTML = TRACKS.map((t) => {
     const lv = state.levels[t.id] || 0;
     const cost = getTrackCost(t);
     const canBuy = state.charm >= cost;
     return `
-      <div class="upgrade-item">
-        <div class="upgrade-info">
-          <strong>${t.name} <small>Lv.${lv}</small></strong>
-          <span>+${(t.rate * STAGE_TIERS[state.tier].mult).toFixed(1)} 魅力/秒 · 点击 +${t.tapBonus}</span>
+      <div class="upg-card">
+        <div>
+          <div class="upg-top">
+            <span>${t.icon} ${t.name}</span>
+            <small>Lv.${lv}</small>
+          </div>
+          <div class="upg-sub">+${(t.rate * STAGE_TIERS[state.tier].mult).toFixed(1)}/s · 点击 +${t.tapBonus}</div>
         </div>
         <button class="buy-btn" data-track="${t.id}" ${canBuy ? '' : 'disabled'}>
           升级 (${formatNum(cost)})
@@ -133,24 +444,22 @@ function updateUI() {
   tierPillEl.textContent = `阶段 ${state.tier + 1} · ${tierCfg.name}`;
   tapPowerEl.textContent = String(tap);
   currencyEl.textContent = formatNum(state.charm);
-  rateEl.textContent = `+${rate.toFixed(1)} / 秒 (×${tierCfg.mult})`;
-  staminaEl.textContent = `${state.stamina} / ${state.maxStamina}`;
+  rateEl.textContent = `+${rate.toFixed(1)}/s (×${tierCfg.mult})`;
+  staminaEl.textContent = `${state.stamina}/${state.maxStamina}`;
 
   if (state.tier >= STAGE_TIERS.length - 1) {
     affinityTextEl.textContent = '已达最高星穹境界 ✨';
     affinityFillEl.style.width = '100%';
     breakthroughBtn.disabled = true;
-    breakthroughBtn.textContent = '已解锁全部舞台殿堂';
+    breakthroughBtn.textContent = '已解锁全部 3D 舞台殿堂';
   } else {
     const target = tierCfg.threshold;
-    const pct = Math.min(100, (state.charm / target) * 100);
-    affinityTextEl.textContent = `${formatNum(state.charm)} / ${formatNum(target)} 魅力`;
-    affinityFillEl.style.width = `${pct}%`;
+    affinityTextEl.textContent = `${formatNum(state.charm)} / ${formatNum(target)}`;
+    affinityFillEl.style.width = `${Math.min(100, (state.charm / target) * 100)}%`;
     breakthroughBtn.disabled = state.charm < target;
     breakthroughBtn.textContent = `突破境界 · 晋升「${STAGE_TIERS[state.tier + 1].name}」`;
   }
 
-  // Update button disabled states without rebuilding DOM unnecessarily
   const btns = upgradeListEl.querySelectorAll('.buy-btn');
   if (btns.length !== TRACKS.length) {
     renderUpgrades();
@@ -160,270 +469,24 @@ function updateUI() {
       const btn = btns[idx];
       btn.disabled = state.charm < cost;
       btn.textContent = `升级 (${formatNum(cost)})`;
-      const item = btn.closest('.upgrade-item');
-      item.querySelector('strong').innerHTML = `${t.name} <small>Lv.${state.levels[t.id] || 0}</small>`;
+      const card = btn.closest('.upg-card');
+      card.querySelector('small').textContent = `Lv.${state.levels[t.id] || 0}`;
     });
   }
 }
 
-// PixiJS v8 Stage Setup
-const app = new Application();
-let characterGroup = null;
-let leftEye = null;
-let rightEye = null;
-let crownGfx = null;
-let auraRing = null;
-let beamLeft = null;
-let beamRight = null;
-let stageFloor = null;
-const floatingTexts = [];
-const orbitStars = [];
-let bounceAmount = 0;
-
-function rebuildTierVisuals() {
-  if (!app.stage) return;
-  const tierCfg = STAGE_TIERS[state.tier];
-  if (auraRing) {
-    auraRing.clear();
-    auraRing.circle(0, -10, 96 + state.tier * 12).fill({ color: tierCfg.auraColor, alpha: 0.14 });
-    auraRing.circle(0, -10, 72 + state.tier * 8).stroke({ width: 2, color: tierCfg.beamColor, alpha: 0.55 });
-  }
-  if (crownGfx) {
-    crownGfx.visible = state.tier >= 1;
-    crownGfx.clear();
-    crownGfx
-      .poly([-24, 0, -16, -20, 0, -8, 16, -20, 24, 0])
-      .fill({ color: tierCfg.beamColor })
-      .stroke({ width: 2, color: 0xffffff, alpha: 0.7 });
-  }
-  if (beamLeft && beamRight) {
-    beamLeft.clear();
-    beamLeft.poly([0, 0, -110, 440, 40, 440]).fill({ color: tierCfg.beamColor, alpha: 0.12 });
-    beamRight.clear();
-    beamRight.poly([0, 0, -40, 440, 110, 440]).fill({ color: tierCfg.auraColor, alpha: 0.12 });
-  }
-  if (stageFloor) {
-    stageFloor.clear();
-    stageFloor
-      .ellipse(0, 0, 155 + state.tier * 14, 34)
-      .fill({ color: tierCfg.beamColor, alpha: 0.16 })
-      .stroke({ width: 2, color: tierCfg.beamColor, alpha: 0.45 });
-  }
-}
-
-function spawnFloatingHeart(x, y, label) {
-  const txt = new Text({
-    text: label,
-    style: {
-      fontFamily: 'sans-serif',
-      fontSize: 18,
-      fontWeight: 'bold',
-      fill: 0xfde047,
-      stroke: { color: 0x131020, width: 3 },
-    },
-  });
-  txt.anchor.set(0.5);
-  txt.x = x;
-  txt.y = y;
-  app.stage.addChild(txt);
-  floatingTexts.push({ node: txt, vy: -1.6, life: 1 });
-}
-
-async function initPixi() {
-  try {
-    await app.init({
-      background: '#100C1D',
-      resizeTo: stageEl,
-      antialias: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 2),
-      autoDensity: true,
-    });
-  } catch {
-    await app.init({
-      background: '#100C1D',
-      resizeTo: stageEl,
-      preference: 'canvas',
-      antialias: true,
-    });
-  }
-
-  stageEl.prepend(app.canvas);
-
-  const root = new Container();
-  app.stage.addChild(root);
-
-  beamLeft = new Graphics();
-  beamRight = new Graphics();
-  root.addChild(beamLeft, beamRight);
-
-  stageFloor = new Graphics();
-  root.addChild(stageFloor);
-
-  // Orbiting starlight particles
-  for (let i = 0; i < 16; i += 1) {
-    const star = new Graphics().circle(0, 0, 2.5 + (i % 3)).fill({ color: i % 2 === 0 ? 0xfbbf24 : 0xf472b6, alpha: 0.8 });
-    root.addChild(star);
-    orbitStars.push({
-      node: star,
-      angle: (Math.PI * 2 * i) / 16,
-      radiusX: 110 + (i % 4) * 24,
-      radiusY: 42 + (i % 3) * 18,
-      speed: 0.4 + (i % 5) * 0.12,
-    });
-  }
-
-  characterGroup = new Container();
-  root.addChild(characterGroup);
-
-  auraRing = new Graphics();
-  characterGroup.addChild(auraRing);
-
-  // Stylized vector character: 星夜歌姬 · 露娜
-  const backHair = new Graphics()
-    .roundRect(-42, -92, 84, 128, 38)
-    .fill({ color: 0x3b1d6a })
-    .stroke({ width: 2, color: 0xa78bfa, alpha: 0.4 });
-
-  const dress = new Graphics()
-    .poly([-24, -18, 24, -18, 56, 98, -56, 98])
-    .fill({ color: 0xdb2777 })
-    .stroke({ width: 2, color: 0xfbcfe8, alpha: 0.65 });
-
-  const dressTrim = new Graphics()
-    .poly([-42, 68, 42, 68, 54, 98, -54, 98])
-    .fill({ color: 0xf472b6, alpha: 0.7 });
-
-  const head = new Graphics()
-    .circle(0, -54, 34)
-    .fill({ color: 0xffe4d6 })
-    .stroke({ width: 2, color: 0xfecdd3 });
-
-  const bangs = new Graphics()
-    .poly([-34, -56, -20, -88, 0, -90, 20, -88, 34, -56, 18, -68, 0, -60, -18, -68])
-    .fill({ color: 0x4c1d95 });
-
-  leftEye = new Graphics().circle(-12, -52, 4).fill({ color: 0x1e1b4b });
-  rightEye = new Graphics().circle(12, -52, 4).fill({ color: 0x1e1b4b });
-
-  const blushLeft = new Graphics().ellipse(-19, -43, 6, 3).fill({ color: 0xfb7185, alpha: 0.45 });
-  const blushRight = new Graphics().ellipse(19, -43, 6, 3).fill({ color: 0xfb7185, alpha: 0.45 });
-  const smile = new Graphics().arc(0, -42, 6, 0.2, Math.PI - 0.2).stroke({ width: 2, color: 0xbe123c });
-
-  const micStand = new Graphics()
-    .moveTo(42, 10)
-    .lineTo(42, 98)
-    .stroke({ width: 3, color: 0xe2e8f0 })
-    .circle(42, 6, 7)
-    .fill({ color: 0xfbbf24 });
-
-  crownGfx = new Graphics();
-  crownGfx.y = -92;
-
-  characterGroup.addChild(
-    backHair,
-    dress,
-    dressTrim,
-    head,
-    bangs,
-    leftEye,
-    rightEye,
-    blushLeft,
-    blushRight,
-    smile,
-    micStand,
-    crownGfx,
-  );
-
-  rebuildTierVisuals();
-
-  // Interactive tap on canvas
-  stageEl.addEventListener('pointerdown', (e) => {
-    const rect = stageEl.getBoundingClientRect();
-    const lx = e.clientX - rect.left;
-    const ly = e.clientY - rect.top;
-    const gain = getTapPower();
-    state.charm += gain;
-    bounceAmount = 1;
-    spawnFloatingHeart(lx, ly - 10, `💖 +${gain}`);
-    sound.playPop();
-    updateUI();
-  });
-
-  let elapsed = 0;
-  app.ticker.add((ticker) => {
-    const dtSec = Math.min(ticker.deltaMS, 50) / 1000;
-    elapsed += dtSec;
-
-    // Idle income
-    state.charm += getBaseRate() * dtSec;
-    if (performance.now() - lastSaveAt > 2000) {
-      saveState();
-      lastSaveAt = performance.now();
-    }
-
-    const w = app.screen.width;
-    const h = app.screen.height;
-
-    beamLeft.x = w * 0.28;
-    beamLeft.y = -20;
-    beamLeft.rotation = Math.sin(elapsed * 0.9) * 0.16;
-
-    beamRight.x = w * 0.72;
-    beamRight.y = -20;
-    beamRight.rotation = -Math.sin(elapsed * 0.9 + 0.8) * 0.16;
-
-    stageFloor.x = w * 0.5;
-    stageFloor.y = h * 0.78;
-
-    characterGroup.x = w * 0.5;
-    characterGroup.y = h * 0.52 + Math.sin(elapsed * 2.2) * 5 - bounceAmount * 14;
-    const scaleBoost = 1 + bounceAmount * 0.08;
-    characterGroup.scale.set(scaleBoost, 1 - bounceAmount * 0.05);
-    bounceAmount *= 0.84;
-
-    // Blink every 3.4s
-    const blinkCycle = elapsed % 3.4;
-    const eyeScaleY = blinkCycle > 3.24 ? 0.15 : 1;
-    leftEye.scale.y = eyeScaleY;
-    rightEye.scale.y = eyeScaleY;
-
-    // Orbit stars
-    for (const s of orbitStars) {
-      s.angle += s.speed * dtSec;
-      s.node.x = w * 0.5 + Math.cos(s.angle) * s.radiusX;
-      s.node.y = h * 0.5 + Math.sin(s.angle) * s.radiusY;
-    }
-
-    // Floating tap text
-    for (let i = floatingTexts.length - 1; i >= 0; i -= 1) {
-      const f = floatingTexts[i];
-      f.node.y += f.vy;
-      f.life -= dtSec * 1.4;
-      f.node.alpha = Math.max(0, f.life);
-      if (f.life <= 0) {
-        app.stage.removeChild(f.node);
-        f.node.destroy();
-        floatingTexts.splice(i, 1);
-      }
-    }
-
-    updateUI();
-  });
-}
-
-// Upgrade click delegation
 upgradeListEl.addEventListener('click', (e) => {
   const btn = e.target.closest('.buy-btn');
   if (!btn) return;
-  const trackId = btn.dataset.track;
-  const track = TRACKS.find((t) => t.id === trackId);
+  const track = TRACKS.find((t) => t.id === btn.dataset.track);
   if (!track) return;
   const cost = getTrackCost(track);
   if (state.charm < cost) return;
   state.charm -= cost;
   state.levels[track.id] = (state.levels[track.id] || 0) + 1;
-  bounceAmount = 0.8;
   sound.playCoin();
+  rebuildStageProps();
+  gsap.from(propsGroup.scale, { y: 0.7, duration: 0.45, ease: 'elastic.out(1, 0.5)' });
   saveState();
   updateUI();
 });
@@ -434,7 +497,7 @@ breakthroughBtn.addEventListener('click', () => {
   if (state.charm < target) return;
   state.charm -= target;
   state.tier += 1;
-  rebuildTierVisuals();
+  rebuildStageProps();
   sound.playWin();
   saveState();
   updateUI();
@@ -482,10 +545,7 @@ document.getElementById('btn-share-card').addEventListener('click', () => {
   sound.playClick();
 });
 
-document.getElementById('btn-close-share').addEventListener('click', () => {
-  shareModal.classList.add('hidden');
-});
-
+document.getElementById('btn-close-share').addEventListener('click', () => shareModal.classList.add('hidden'));
 document.getElementById('btn-copy-invite').addEventListener('click', async () => {
   const url = `${window.location.origin}${window.location.pathname}?gift=luna`;
   try {
@@ -501,13 +561,81 @@ document.getElementById('btn-copy-invite').addEventListener('click', async () =>
 document.getElementById('btn-reset').addEventListener('click', () => {
   state = defaultState();
   saveState();
-  rebuildTierVisuals();
+  rebuildStageProps();
   renderUpgrades();
   updateUI();
   sound.playClick();
   showToast('存档已重置为初始状态');
 });
 
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    offlineModal.classList.add('hidden');
+    shareModal.classList.add('hidden');
+  }
+});
+
+// Animation Loop
+rebuildStageProps();
 renderUpgrades();
 updateUI();
-initPixi();
+
+let lastFrame = performance.now();
+function animate(now) {
+  const dtSec = Math.min((now - lastFrame) / 1000, 0.05);
+  lastFrame = now;
+  const t = now * 0.001;
+
+  state.charm += getBaseRate() * dtSec;
+  if (now - lastSaveAt > 2000) {
+    saveState();
+    lastSaveAt = now;
+  }
+
+  // Keep Luna facing camera gently + breathing bob
+  divaGroup.position.y = 2.3 + Math.sin(t * 1.8) * 0.08;
+  lunaPlane.lookAt(camera.position.x, divaGroup.position.y, camera.position.z);
+  divaHalo.rotation.z = t * 0.6;
+
+  // Sweeping spotlights & pulsing equalizer rings
+  beamL.rotation.z = -0.32 + Math.sin(t * 0.9) * 0.14;
+  beamL.rotation.x = 0.25 + Math.cos(t * 0.7) * 0.06;
+  beamR.rotation.z = 0.32 - Math.sin(t * 0.9 + 1) * 0.14;
+  beamR.rotation.x = 0.25 + Math.sin(t * 0.7) * 0.06;
+
+  eqRings.forEach((r, idx) => {
+    const pulse = 1 + Math.sin(t * 3 - idx * 0.9) * 0.035;
+    r.scale.set(pulse, pulse, 1);
+  });
+
+  // Orbit crystal diamonds
+  for (const d of diamondSatellites) {
+    d.angle += dtSec * 0.75;
+    d.mesh.position.set(
+      Math.cos(d.angle) * d.radius,
+      d.yBase + Math.sin(t * 2 + d.angle) * 0.15,
+      Math.sin(d.angle) * d.radius,
+    );
+    d.mesh.rotation.y = t * 1.6;
+  }
+
+  // Cheer particles
+  for (let i = tapParticles.length - 1; i >= 0; i -= 1) {
+    const p = tapParticles[i];
+    p.mesh.position.x += p.vx * dtSec;
+    p.mesh.position.y += p.vy * dtSec;
+    p.mesh.position.z += p.vz * dtSec;
+    p.life -= dtSec * 1.3;
+    p.mesh.material.opacity = Math.max(0, p.life);
+    if (p.life <= 0) {
+      scene.remove(p.mesh);
+      tapParticles.splice(i, 1);
+    }
+  }
+
+  updateUI();
+  controls.update();
+  studio.render();
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);

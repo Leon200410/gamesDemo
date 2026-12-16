@@ -1,47 +1,69 @@
-export function renderPortraitSVG(speakerId, expression = 'neutral') {
-  if (!speakerId || speakerId === 'narrator') return '';
+import suwanUrl from '../../../shared/art/story-suwan.jpg';
+import luchenUrl from '../../../shared/art/story-luchen.jpg';
+import informantUrl from '../../../shared/art/story-informant.jpg';
 
-  const themes = {
-    suwan: { hair: '#2A183B', coat: '#7E1D47', accent: '#F59E0B', skin: '#FFE3D6' },
-    luchen: { hair: '#1E293B', coat: '#1E3A5F', accent: '#38BDF8', skin: '#F5D6C6' },
-    informant: { hair: '#0F172A', coat: '#27272A', accent: '#F43F5E', skin: '#D4D4D8' },
+const PORTRAITS = {
+  suwan: suwanUrl,
+  luchen: luchenUrl,
+  informant: informantUrl,
+};
+
+const keyedPortraitCache = new Map();
+
+function keyPortraitIntoImg(url, imgEl) {
+  if (keyedPortraitCache.has(url)) {
+    imgEl.src = keyedPortraitCache.get(url);
+    return;
+  }
+  const srcImg = new Image();
+  srcImg.crossOrigin = 'anonymous';
+  srcImg.onload = () => {
+    const w = srcImg.naturalWidth || 512;
+    const h = srcImg.naturalHeight || 512;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(srcImg, 0, 0, w, h);
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const cx = w * 0.5;
+    const cy = h * 0.45;
+    for (let y = 0; y < h; y += 1) {
+      const ny = (y - cy) / (h * 0.5);
+      for (let x = 0; x < w; x += 1) {
+        const idx = (y * w + x) * 4;
+        const nx = (x - cx) / (w * 0.48);
+        const radial = Math.hypot(nx, ny);
+        const edgeFade = radial <= 0.56 ? 1 : radial >= 0.96 ? 0 : 1 - (radial - 0.56) / 0.4;
+        const lum = d[idx] * 0.299 + d[idx + 1] * 0.587 + d[idx + 2] * 0.114;
+        // Key out pitch-black portrait studio backdrop while preserving dark coats inside silhouette
+        const darkAlpha = lum < 20 ? Math.max(0, (lum - 5) / 15) : 1;
+        const bottomFade = y > h * 0.85 ? Math.max(0, 1 - (y - h * 0.85) / (h * 0.15)) : 1;
+        d[idx + 3] = Math.round(d[idx + 3] * edgeFade * darkAlpha * bottomFade);
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    const outUrl = c.toDataURL('image/png');
+    keyedPortraitCache.set(url, outUrl);
+    if (imgEl.isConnected) imgEl.src = outUrl;
   };
-  const t = themes[speakerId] || themes.suwan;
-  const eyeY = expression === 'tense' ? 92 : 95;
-  const mouthPath =
-    expression === 'smile'
-      ? 'M 90 120 Q 100 128 110 120'
-      : expression === 'tense'
-        ? 'M 92 124 L 108 122'
-        : 'M 92 122 Q 100 124 108 122';
+  srcImg.src = url;
+}
 
-  return `
-    <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="coatGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${t.coat}"/>
-          <stop offset="100%" stop-color="#0B1220"/>
-        </linearGradient>
-      </defs>
-      <!-- Shoulders / Trenchcoat -->
-      <path d="M 30 238 L 48 158 Q 100 142 152 158 L 170 238 Z" fill="url(#coatGrad)" stroke="${t.accent}" stroke-width="2"/>
-      <path d="M 80 156 L 100 198 L 120 156" fill="none" stroke="${t.accent}" stroke-width="2.5"/>
-      <!-- Back Hair -->
-      <rect x="54" y="42" width="92" height="106" rx="38" fill="${t.hair}"/>
-      <!-- Neck & Face -->
-      <rect x="86" y="128" width="28" height="30" rx="10" fill="${t.skin}"/>
-      <circle cx="100" cy="95" r="38" fill="${t.skin}"/>
-      <!-- Hair Bangs -->
-      <path d="M 60 88 Q 74 44 102 44 Q 132 44 140 88 Q 118 68 100 78 Q 82 68 60 88 Z" fill="${t.hair}"/>
-      <!-- Eyes -->
-      <circle cx="85" cy="${eyeY}" r="4.2" fill="#0F172A"/>
-      <circle cx="115" cy="${eyeY}" r="4.2" fill="#0F172A"/>
-      <circle cx="86.5" cy="${eyeY - 1.5}" r="1.4" fill="#FFFFFF"/>
-      <circle cx="116.5" cy="${eyeY - 1.5}" r="1.4" fill="#FFFFFF"/>
-      <!-- Mouth -->
-      <path d="${mouthPath}" fill="none" stroke="#9F1239" stroke-width="2.4" stroke-linecap="round"/>
-    </svg>
-  `;
+export function renderPortraitSVG(speakerId) {
+  if (!speakerId || speakerId === 'narrator' || !PORTRAITS[speakerId]) return '';
+  const url = PORTRAITS[speakerId];
+  const cached = keyedPortraitCache.get(url);
+  if (cached) {
+    return `<img class="character-portrait" src="${cached}" alt="${speakerId}" />`;
+  }
+  const id = `portrait_${speakerId}_${Math.random().toString(36).slice(2, 7)}`;
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) keyPortraitIntoImg(url, el);
+  }, 0);
+  return `<img id="${id}" class="character-portrait" src="${url}" alt="${speakerId}" />`;
 }
 
 export const STORY_NODES = {

@@ -3,114 +3,100 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>暗夜牌局 · 霓虹对决 | 卡牌对战 Demo</title>
+    <title>暗夜牌局 3D · 红桃女爵 | 卡牌对战 Demo</title>
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <div class="arena-shell">
-      <canvas id="vfx-canvas"></canvas>
+    <div id="scene-container"></div>
+    <div id="popups-layer" class="popups-layer"></div>
 
-      <header class="top-bar">
-        <div class="title-block">
-          <span class="genre-tag">卡牌 · 回合对战</span>
-          <h1>暗夜牌局 · 霓虹对决</h1>
-        </div>
-        <div class="top-actions">
-          <span id="turn-badge" class="turn-badge">第 1 回合</span>
-          <button id="btn-invite" class="btn secondary">生成约战链接</button>
-          <button id="btn-reset" class="btn ghost">重开牌局</button>
-        </div>
-      </header>
-
-      <section class="combat-table">
-        <!-- Player & Ally Side -->
-        <div class="fighter-card player-card" id="player-box">
-          <div class="fighter-avatar">🕵️‍♂️</div>
-          <div class="fighter-info">
-            <div class="fighter-name">暗夜牌手（你）</div>
-            <div class="hp-bar-wrap">
-              <div id="player-hp-fill" class="hp-fill player"></div>
-              <span id="player-hp-text" class="hp-text">35 / 35 HP</span>
-            </div>
-            <div class="status-row">
-              <span id="player-shield" class="status-pill shield">🛡️ 护盾 0</span>
-              <span id="energy-pill" class="status-pill energy">⚡ 能量 3 / 3</span>
-            </div>
-          </div>
-
-          <div class="ally-panel">
-            <div class="ally-head">
-              <span>2v2 协战伙伴</span>
-              <select id="ally-select" aria-label="选择协战伙伴">
-                <option value="hacker">♠️ 黑桃黑客（每回合+2护盾）</option>
-                <option value="bartender">♣️ 梅花调酒师（每回合+2生命）</option>
-              </select>
-            </div>
-            <div class="ally-ult-row">
-              <div class="ult-track">
-                <div id="ult-fill" class="ult-fill"></div>
-              </div>
-              <button id="btn-ult" class="btn ult" disabled>协战大招 (0%)</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Center Duel Log -->
-        <div class="duel-center">
-          <div class="vs-emblem">VS</div>
-          <div id="combat-log" class="combat-log">牌局开启，请出牌！</div>
-        </div>
-
-        <!-- Boss Side -->
-        <div class="fighter-card boss-card" id="boss-box">
-          <div class="intent-badge" id="boss-intent">下回合意图：⚔️ 攻击 9</div>
-          <div class="fighter-avatar boss">💃</div>
-          <div class="fighter-info">
-            <div class="fighter-name">红桃女爵 · 维多利亚</div>
-            <div class="hp-bar-wrap">
-              <div id="boss-hp-fill" class="hp-fill boss"></div>
-              <span id="boss-hp-text" class="hp-text">45 / 45 HP</span>
-            </div>
-            <div class="status-row">
-              <span id="boss-shield" class="status-pill shield">🛡️ 护盾 0</span>
-              <span id="boss-poison" class="status-pill poison">☠️ 中毒 0</span>
-              <span id="boss-vuln" class="status-pill vuln">💥 脆弱 0</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="hand-dock">
-        <div class="dock-meta">
-          <div class="pile-counts">
-            <span>抽牌堆：<strong id="draw-count">12</strong></span>
-            <span>弃牌堆：<strong id="discard-count">0</strong></span>
-          </div>
-          <button id="btn-end-turn" class="btn primary">结束回合 →</button>
-        </div>
-        <div id="hand-row" class="hand-row" aria-label="手牌区"></div>
-      </section>
+    <!-- Top-Center Boss Nameplate & Intent Pill -->
+    <div class="boss-hud">
+      <div class="boss-title-row">
+        <span class="boss-name">红桃女爵 · 维多利亚</span>
+        <span id="boss-intent" class="intent-pill">下回合：⚔️ 攻击 9</span>
+      </div>
+      <div class="hp-track">
+        <div id="boss-hp-fill" class="hp-fill boss"></div>
+        <span id="boss-hp-text" class="hp-text">45 / 45 HP</span>
+      </div>
+      <div class="boss-statuses">
+        <span id="boss-shield" class="mini-pill cyan">🛡️ 护盾 0</span>
+        <span id="boss-poison" class="mini-pill emerald">☠️ 中毒 0</span>
+        <span id="boss-vuln" class="mini-pill rose">💥 脆弱 0</span>
+      </div>
     </div>
 
+    <!-- Left Floating Player & 2v2 Partner Panel -->
+    <div class="player-hud">
+      <div class="glass-panel">
+        <div class="player-head">
+          <span class="tag">3D 卡牌对决</span>
+          <span id="turn-badge" class="turn-pill">第 1 回合</span>
+        </div>
+        <div class="hp-track">
+          <div id="player-hp-fill" class="hp-fill player"></div>
+          <span id="player-hp-text" class="hp-text">35 / 35 HP</span>
+        </div>
+        <div class="player-pills">
+          <span id="player-shield" class="mini-pill cyan">🛡️ 护盾 0</span>
+          <span id="energy-pill" class="mini-pill gold">⚡ 能量 3 / 3</span>
+        </div>
+
+        <div class="ally-section">
+          <div class="ally-label">2v2 协战伙伴（点击切换）</div>
+          <div class="ally-toggles" id="ally-toggles">
+            <button type="button" class="ally-chip active" data-ally="hacker">♠️ 黑客 (+2盾)</button>
+            <button type="button" class="ally-chip" data-ally="bartender">♣️ 调酒 (+2血)</button>
+          </div>
+          <div class="ult-row">
+            <div class="ult-track"><div id="ult-fill" class="ult-fill"></div></div>
+            <button id="btn-ult" class="btn ult" disabled>协战大招 (25%)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="combat-log" class="combat-log-pill">牌局开启，选择下方塔罗手牌出招！</div>
+    </div>
+
+    <!-- Right Floating Turn & Deck Controls -->
+    <div class="right-hud">
+      <div class="deck-pill">
+        <span>抽牌堆 <strong id="draw-count">7</strong></span>
+        <span>·</span>
+        <span>弃牌堆 <strong id="discard-count">0</strong></span>
+      </div>
+      <button id="btn-end-turn" class="btn primary end-turn-btn">结束回合 →</button>
+      <div class="right-sub-btns">
+        <button id="btn-invite" class="btn secondary">约战链接</button>
+        <button id="btn-reset" class="btn ghost">重开</button>
+      </div>
+    </div>
+
+    <!-- Bottom Curved 3D Perspective Hand Fan -->
+    <div id="hand-row" class="hand-fan" aria-label="手牌区"></div>
+
+    <!-- End Modal -->
     <div id="end-modal" class="modal hidden" role="dialog" aria-modal="true">
-      <div class="modal-card">
+      <div class="modal-card center">
         <div id="end-kicker" class="modal-kicker">VICTORY</div>
         <h2 id="end-title">牌局胜出！</h2>
         <p id="end-desc" class="modal-desc"></p>
         <div class="modal-actions">
-          <button id="btn-play-again" class="btn primary">再来一局</button>
-          <button id="btn-end-invite" class="btn secondary">约战好友开黑</button>
+          <button id="btn-play-again" class="btn primary full">再来一局</button>
+          <button id="btn-end-invite" class="btn secondary full">约战好友开黑</button>
         </div>
       </div>
     </div>
 
+    <!-- Invite Modal -->
     <div id="invite-modal" class="modal hidden" role="dialog" aria-modal="true">
       <div class="modal-card">
         <div class="modal-head">
           <h3>2v2 约战房间链接</h3>
           <button id="btn-close-invite" class="icon-btn">✕</button>
         </div>
-        <p class="modal-desc">分享此链接邀请好友加入「暗夜牌局」协战模式，共同挑战红桃女爵。</p>
+        <p class="modal-desc">分享此链接邀请好友加入「暗夜牌局 3D」协战模式，共同挑战红桃女爵。</p>
         <div class="share-row">
           <input id="invite-url" type="text" readonly />
           <button id="btn-copy-invite" class="btn primary">复制</button>

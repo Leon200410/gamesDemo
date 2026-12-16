@@ -1,7 +1,7 @@
 const MOOD_PALETTES = {
   calm: { a: [0.04, 0.1, 0.18], b: [0.16, 0.42, 0.65] },
-  mystery: { a: [0.06, 0.08, 0.18], b: [0.62, 0.36, 0.12] },
-  tension: { a: [0.14, 0.04, 0.09], b: [0.82, 0.16, 0.32] },
+  mystery: { a: [0.06, 0.08, 0.18], b: [0.68, 0.42, 0.14] },
+  tension: { a: [0.14, 0.04, 0.09], b: [0.85, 0.18, 0.34] },
   dawn: { a: [0.1, 0.12, 0.22], b: [0.95, 0.62, 0.22] },
 };
 
@@ -20,6 +20,7 @@ out vec4 fragColor;
 
 uniform float uTime;
 uniform vec2 uRes;
+uniform vec2 uParallax;
 uniform vec3 uMoodA;
 uniform vec3 uMoodB;
 
@@ -45,35 +46,34 @@ float rainLayer(vec2 uv, float scale, float speed) {
 
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+  vec2 bgUv = uv + uParallax * 0.08;
   float gradY = clamp(vUv.y, 0.0, 1.0);
-  vec3 col = mix(uMoodA, uMoodA * 1.6 + uMoodB * 0.18, 1.0 - gradY);
+  vec3 col = mix(uMoodA, uMoodA * 1.6 + uMoodB * 0.2, 1.0 - gradY);
 
-  // Moving neon city bokeh lights outside train window
-  for (int i = 0; i < 10; i++) {
+  for (int i = 0; i < 12; i++) {
     float fi = float(i);
-    float speed = 0.18 + fract(fi * 0.37) * 0.25;
+    float speed = 0.16 + fract(fi * 0.37) * 0.24;
     float bx = fract(fi * 0.19 - uTime * speed) * 2.4 - 1.2;
-    float by = sin(fi * 2.1) * 0.32 - 0.05;
-    float rad = 0.06 + fract(fi * 0.61) * 0.09;
-    float dist = length(uv - vec2(bx, by));
-    float bokeh = smoothstep(rad, rad * 0.25, dist) * 0.22;
+    float by = sin(fi * 2.1) * 0.34 - 0.04;
+    float rad = 0.06 + fract(fi * 0.61) * 0.1;
+    float dist = length(bgUv - vec2(bx, by));
+    float bokeh = smoothstep(rad, rad * 0.24, dist) * 0.24;
     vec3 bCol = mix(uMoodB, vec3(0.22, 0.74, 0.97), fract(fi * 0.43));
     col += bCol * bokeh;
   }
 
-  // Subtle window frame silhouettes
-  float windowBar = smoothstep(0.015, 0.0, abs(uv.x)) * 0.28;
-  col *= (1.0 - windowBar);
+  vec2 fgUv = uv + uParallax * 0.02;
+  // Subtle dark window framing only near outer edges (no center seam)
+  float outerFrame = smoothstep(0.82, 1.05, abs(fgUv.x)) * 0.35;
+  col *= (1.0 - outerFrame);
 
-  // Rain streaks on glass
-  float r1 = rainLayer(uv, 12.0, 0.9);
-  float r2 = rainLayer(uv + vec2(0.31, 0.17), 18.0, 1.35);
+  float r1 = rainLayer(fgUv, 12.0, 0.92);
+  float r2 = rainLayer(fgUv + vec2(0.31, 0.17), 18.0, 1.38);
   float rain = clamp(r1 + r2 * 0.7, 0.0, 1.0);
-  col += mix(uMoodB, vec3(0.75, 0.92, 1.0), 0.5) * rain * 0.38;
+  col += mix(uMoodB, vec3(0.75, 0.92, 1.0), 0.5) * rain * 0.4;
 
-  // Vignette
-  float vig = smoothstep(1.25, 0.3, length(uv));
-  col *= mix(0.45, 1.0, vig);
+  float vig = smoothstep(1.3, 0.3, length(uv));
+  col *= mix(0.42, 1.0, vig);
 
   fragColor = vec4(col, 1.0);
 }`;
@@ -82,6 +82,15 @@ export function createMoodRenderer(canvas) {
   let targetMood = MOOD_PALETTES.calm;
   const curA = [...MOOD_PALETTES.calm.a];
   const curB = [...MOOD_PALETTES.calm.b];
+  let targetPx = 0;
+  let targetPy = 0;
+  let curPx = 0;
+  let curPy = 0;
+
+  window.addEventListener('pointermove', (e) => {
+    targetPx = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetPy = (e.clientY / window.innerHeight - 0.5) * -2;
+  });
 
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   if (gl) {
@@ -112,6 +121,7 @@ export function createMoodRenderer(canvas) {
 
         const uTime = gl.getUniformLocation(prog, 'uTime');
         const uRes = gl.getUniformLocation(prog, 'uRes');
+        const uParallax = gl.getUniformLocation(prog, 'uParallax');
         const uMoodA = gl.getUniformLocation(prog, 'uMoodA');
         const uMoodB = gl.getUniformLocation(prog, 'uMoodB');
 
@@ -130,9 +140,13 @@ export function createMoodRenderer(canvas) {
             curA[i] += (targetMood.a[i] - curA[i]) * 0.04;
             curB[i] += (targetMood.b[i] - curB[i]) * 0.04;
           }
+          curPx += (targetPx - curPx) * 0.06;
+          curPy += (targetPy - curPy) * 0.06;
+
           gl.useProgram(prog);
           gl.uniform1f(uTime, (now - start) / 1000);
           gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform2f(uParallax, curPx, curPy);
           gl.uniform3fv(uMoodA, curA);
           gl.uniform3fv(uMoodB, curB);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -140,7 +154,7 @@ export function createMoodRenderer(canvas) {
         }
         requestAnimationFrame(frame);
         return {
-          mode: 'WebGL2 GLSL',
+          mode: 'WebGL2 2.5D GLSL',
           setMood(key) {
             targetMood = MOOD_PALETTES[key] || MOOD_PALETTES.calm;
           },
@@ -149,36 +163,16 @@ export function createMoodRenderer(canvas) {
     }
   }
 
-  // Canvas 2D fallback if WebGL2 is unavailable
   const ctx = canvas.getContext('2d');
-  const drops = Array.from({ length: 40 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    len: 14 + Math.random() * 24,
-    sp: 0.008 + Math.random() * 0.012,
-  }));
   const resize2d = () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
   };
   window.addEventListener('resize', resize2d);
   resize2d();
-
   function frame2d() {
     ctx.fillStyle = '#09111A';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
-    ctx.lineWidth = 1.5;
-    for (const d of drops) {
-      d.y += d.sp;
-      if (d.y > 1) d.y = -0.1;
-      const px = d.x * canvas.width;
-      const py = d.y * canvas.height;
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.lineTo(px - 2, py + d.len);
-      ctx.stroke();
-    }
     requestAnimationFrame(frame2d);
   }
   requestAnimationFrame(frame2d);

@@ -1,7 +1,7 @@
 :root {
   --bg: #09111a;
-  --panel: rgba(17, 30, 45, 0.88);
-  --border: rgba(56, 189, 248, 0.22);
+  --panel: rgba(11, 19, 31, 0.84);
+  --border: rgba(56, 189, 248, 0.24);
   --ink: #f1f5f9;
   --muted: #94a3b8;
   --amber: #f59e0b;
@@ -25,6 +25,25 @@ body {
   overflow-x: hidden;
 }
 
+/* Subtle cinema letterbox frame */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: #03060a;
+  z-index: 3;
+  pointer-events: none;
+}
+body::before {
+  top: 0;
+}
+body::after {
+  bottom: 0;
+}
+
 #bg-shader {
   position: fixed;
   inset: 0;
@@ -36,22 +55,22 @@ body {
 .theater-shell {
   position: relative;
   z-index: 2;
-  max-width: 1060px;
+  max-width: 1080px;
   min-height: 100vh;
   margin: 0 auto;
-  padding: 58px 18px 24px;
+  padding: 54px 18px 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
 .hud-bar {
   background: var(--panel);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 12px 16px;
+  padding: 11px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -60,14 +79,14 @@ body {
 }
 
 .genre-pill {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 800;
   color: var(--amber);
 }
 
 h1 {
   margin: 2px 0 0;
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .stats-area {
@@ -78,7 +97,7 @@ h1 {
 }
 
 .stat-chip {
-  background: rgba(9, 17, 26, 0.72);
+  background: rgba(7, 13, 21, 0.78);
   border: 1px solid rgba(56, 189, 248, 0.28);
   padding: 5px 10px;
   border-radius: 999px;
@@ -109,10 +128,10 @@ h1 {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--ink);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 600;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
   cursor: pointer;
   font-family: inherit;
 }
@@ -133,30 +152,42 @@ h1 {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 8px;
 }
 
 .portrait-wrap {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  min-height: 220px;
+  min-height: 280px;
   pointer-events: none;
 }
 
-.portrait-wrap svg {
-  height: 220px;
-  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
-  transition: transform 0.25s ease, opacity 0.25s ease;
+.character-portrait {
+  height: 330px;
+  width: auto;
+  object-fit: contain;
+  animation: portraitBreathe 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.72));
+}
+
+@keyframes portraitBreathe {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.012);
+  }
 }
 
 .dialogue-box {
   background: var(--panel);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 20px 22px;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  padding: 18px 22px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
   cursor: pointer;
 }
 
@@ -185,7 +216,7 @@ h1 {
   margin: 0;
   font-size: 16px;
   line-height: 1.7;
-  min-height: 58px;
+  min-height: 56px;
   color: #f8fafc;
 }
 
@@ -437,5 +468,8 @@ h1 {
 @media (max-width: 680px) {
   .tree-grid {
     grid-template-columns: 1fr;
+  }
+  .character-portrait {
+    height: 230px;
   }
 }

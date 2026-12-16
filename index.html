@@ -3,130 +3,89 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Web 端小游戏可行性验证实验室 · Feasibility Hub</title>
+    <title>Web 3D 小游戏精品展示大厅 · Afterhours Lab</title>
     <link rel="stylesheet" href="./hub/style.css" />
   </head>
   <body>
-    <div class="workbench">
-      <header class="topbar">
-        <div class="topbar-main">
-          <div class="eyebrow">WEB FEASIBILITY BENCHMARK · 6 GENRES</div>
-          <h1>Web 端小游戏可行性验证实验室</h1>
+    <div id="hub-bg"></div>
+
+    <div class="launcher-shell">
+      <header class="launcher-header">
+        <div class="brand-left">
+          <div class="eyebrow">AFTERHOURS 3D WEB STUDIO · FEASIBILITY SHOWCASE</div>
+          <h1>Web 端 3D 精品小游戏矩阵</h1>
           <p class="subtitle">
-            针对对标选品方向表构建的 6 个独立可游玩 Web Demo，用于实测浏览器端渲染流畅度、交互响应与社交分享闭环。
+            全屏 WebGL 3D 实时渲染 + PBR 材质光影 + 选择性辉光 + 原生分享闭环。按 <kbd>1</kbd>–<kbd>6</kbd> 或点击封面立即试玩。
           </p>
         </div>
-        <aside class="telemetry-panel" aria-label="浏览器运行时能力检测">
-          <div class="telemetry-title">当前终端运行时检测</div>
-          <div class="telemetry-grid">
-            <div class="cap-item">
-              <span class="cap-label">WebGL 2.0</span>
-              <span id="cap-webgl2" class="cap-val">检测中...</span>
-            </div>
-            <div class="cap-item">
-              <span class="cap-label">Canvas 2D</span>
-              <span id="cap-canvas2d" class="cap-val">检测中...</span>
-            </div>
-            <div class="cap-item">
-              <span class="cap-label">Web Audio</span>
-              <span id="cap-audio" class="cap-val">检测中...</span>
-            </div>
-            <div class="cap-item">
-              <span class="cap-label">屏幕帧率</span>
-              <span id="cap-fps" class="cap-val mono">-- FPS</span>
-            </div>
+
+        <div class="header-right">
+          <div class="cap-strip">
+            <div class="cap-pill"><span>WebGL 2.0</span><strong id="cap-webgl2">检测中</strong></div>
+            <div class="cap-pill"><span>Canvas 2D</span><strong id="cap-canvas2d">检测中</strong></div>
+            <div class="cap-pill"><span>Web Audio</span><strong id="cap-audio">检测中</strong></div>
+            <div class="cap-pill"><span>实时帧率</span><strong id="cap-fps" class="mono">-- FPS</strong></div>
           </div>
-          <div class="shortcut-hint">快捷键：按数字键 <kbd>1</kbd>–<kbd>6</kbd> 可直接进入对应 Demo</div>
-        </aside>
+          <button id="btn-open-bench" class="bench-btn">📊 查看 Web 端技术路线评估表</button>
+        </div>
       </header>
 
       <main>
-        <section class="section-head">
-          <h2>对标品类 Demo 矩阵（6 个独立子项目）</h2>
-          <span class="badge-ready">全部支持零资源秒开 · 本地可独立启动</span>
-        </section>
-
-        <section id="demo-grid" class="demo-grid" aria-label="小游戏 Demo 列表"></section>
-
-        <section class="tech-eval">
-          <div class="section-head">
-            <h2>Web 端技术路线评估表（实测对比）</h2>
-            <span class="muted-note">目标终端：桌面浏览器 / 移动端 WebView / H5 裂变页</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>技术方案</th>
-                  <th>适用代表品类</th>
-                  <th>首包体积</th>
-                  <th>冷启动 / 流畅度</th>
-                  <th>内存占用</th>
-                  <th>可行性结论</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Matter.js + HiDPI Canvas 2D</strong></td>
-                  <td>消除、合成（物理碰撞）</td>
-                  <td class="mono">~85 KB</td>
-                  <td>&lt;150ms · 稳定 60+ FPS</td>
-                  <td>极低 (&lt;40 MB)</td>
-                  <td><span class="verdict ok">首选 · 裂变秒开</span></td>
-                </tr>
-                <tr>
-                  <td><strong>PixiJS v8 (WebGL2 2D)</strong></td>
-                  <td>放置、养成（动效 / 立绘）</td>
-                  <td class="mono">~260 KB</td>
-                  <td>&lt;220ms · 粒子/骨骼满帧</td>
-                  <td>低 (~65 MB)</td>
-                  <td><span class="verdict ok">首选 · 表现力强</span></td>
-                </tr>
-                <tr>
-                  <td><strong>Canvas 2D VFX + CSS 3D</strong></td>
-                  <td>卡牌、对战（手牌交互）</td>
-                  <td class="mono">&lt;30 KB</td>
-                  <td>&lt;100ms · 零卡顿光效</td>
-                  <td>极低 (&lt;30 MB)</td>
-                  <td><span class="verdict ok">首选 · 响应极快</span></td>
-                </tr>
-                <tr>
-                  <td><strong>原生 WebGL2 Shader + 状态机</strong></td>
-                  <td>互动剧情（氛围渲染 / 分支）</td>
-                  <td class="mono">&lt;35 KB</td>
-                  <td>&lt;120ms · GPU 实时雨夜特效</td>
-                  <td>极低 (&lt;35 MB)</td>
-                  <td><span class="verdict ok">首选 · 包体轻量</span></td>
-                </tr>
-                <tr>
-                  <td><strong>Three.js (WebGL 3D)</strong></td>
-                  <td>模拟经营（3D 沙盘 / 视角）</td>
-                  <td class="mono">~520 KB</td>
-                  <td>&lt;300ms · 60 FPS 轻量场景</td>
-                  <td>中 (~95 MB)</td>
-                  <td><span class="verdict ok">推荐 · 3D 成本可控</span></td>
-                </tr>
-                <tr>
-                  <td><strong>Phaser 3 + BroadcastChannel</strong></td>
-                  <td>派对、答题（轮次 / 转盘）</td>
-                  <td class="mono">~950 KB</td>
-                  <td>&lt;380ms · 60 FPS 舞台演出</td>
-                  <td>中 (~110 MB)</td>
-                  <td><span class="verdict ok">推荐 · 派对演出丰富</span></td>
-                </tr>
-                <tr class="row-compare">
-                  <td><strong>Unity WebGL（横向对比参考）</strong></td>
-                  <td>重度 3D / 跨端已有工程复用</td>
-                  <td class="mono">15–45 MB</td>
-                  <td>4–12s 编译加载 · 手机易发热</td>
-                  <td>高 (300+ MB)</td>
-                  <td><span class="verdict warn">慎选 · 影响 H5 裂变率</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <section id="demo-grid" class="game-grid" aria-label="3D 小游戏展示列表"></section>
       </main>
+    </div>
+
+    <!-- Tech Route Comparison Modal -->
+    <div id="bench-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Web 端 3D 技术路线评估表（实测对比）</h3>
+          <button id="btn-close-bench" class="icon-btn">✕</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>技术方案</th>
+                <th>适用代表品类</th>
+                <th>首包体积</th>
+                <th>冷启动 / 流畅度</th>
+                <th>可行性结论</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Three.js PBR + Matter.js</strong></td>
+                <td>消除、合成（3D 水晶物理碰撞）</td>
+                <td class="mono">~610 KB</td>
+                <td>&lt;300ms · 60 FPS 满帧</td>
+                <td><span class="verdict ok">首选 · 质感与物理兼得</span></td>
+              </tr>
+              <tr>
+                <td><strong>Three.js PBR + Bloom + GSAP</strong></td>
+                <td>放置养成 / 卡牌对战 / 经营 / 派对</td>
+                <td class="mono">~540 KB</td>
+                <td>&lt;280ms · ACES 光影泛光</td>
+                <td><span class="verdict ok">首选 · 轻量精品 3D</span></td>
+              </tr>
+              <tr>
+                <td><strong>原生 WebGL2 GLSL Shader</strong></td>
+                <td>互动剧情（雨夜散景实时渲染）</td>
+                <td class="mono">&lt;40 KB</td>
+                <td>&lt;120ms · GPU 零卡顿</td>
+                <td><span class="verdict ok">首选 · 秒开剧场体验</span></td>
+              </tr>
+              <tr class="row-compare">
+                <td><strong>Unity WebGL（横向对比）</strong></td>
+                <td>重度跨端 3D 工程复用</td>
+                <td class="mono">15–45 MB</td>
+                <td>4–12s 加载 · 移动端高耗电</td>
+                <td><span class="verdict warn">慎选 · 不利 H5 裂变</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="./hub/main.js"></script>

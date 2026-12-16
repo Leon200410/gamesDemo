@@ -3,11 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>微醺天台 3D | 模拟经营 Demo</title>
+    <title>微醺天台 3D · 露台庄园 | 模拟经营 Demo</title>
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
     <div id="scene-container"></div>
+    <div id="popups-layer" class="popups-layer"></div>
 
     <div class="hud-top-left">
       <div class="brand-card">
@@ -30,19 +31,17 @@
     </div>
 
     <div class="hud-right-tools">
-      <button id="btn-ambiance" class="tool-pill">🌙 切换：午夜霓虹</button>
+      <button id="btn-ambiance" class="tool-pill">🌙 午夜霓虹</button>
       <button id="btn-cam-reset" class="tool-pill">🎥 重置视角</button>
       <button id="btn-visit-friend" class="tool-pill accent">🏘️ 互访好友天台</button>
     </div>
 
-    <!-- Friend Visit Banner -->
     <div id="visit-banner" class="visit-banner hidden">
       <span>正在参观好友「Alex」的 Lv.3 满级天台</span>
       <button id="btn-like-friend" class="btn primary">👍 点赞并领共建礼包 (+$200)</button>
       <button id="btn-back-home" class="btn secondary">返回我的天台</button>
     </div>
 
-    <!-- Selected Tile Inspector -->
     <div id="inspector-card" class="inspector-card hidden">
       <div class="insp-head">
         <strong id="insp-title">调酒吧台 · Lv.1</strong>
@@ -55,7 +54,6 @@
       </div>
     </div>
 
-    <!-- Bottom Build Palette -->
     <div class="build-dock" id="build-dock">
       <div class="dock-hint">先选设施再点击 3D 网格空地建造 · 拖拽旋转视角 / 滚轮缩放</div>
       <div id="palette-list" class="palette-list"></div>
