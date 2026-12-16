@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>微醺派对 · 限时竞答 | 派对答题 Demo</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="party-shell">
+      <header class="party-header">
+        <div>
+          <span class="genre-badge">派对 · 多人限时竞答</span>
+          <h1>微醺派对 · 限时竞答</h1>
+        </div>
+        <div class="room-pill">
+          <span>房间号：<strong id="room-code">PARTY-8042</strong></span>
+          <button id="btn-copy-room" class="btn-mini">复制拉人链接</button>
+        </div>
+      </header>
+
+      <!-- Top Half: Phaser 3 Stage Canvas -->
+      <section class="phaser-stage-wrap">
+        <div id="phaser-container" class="phaser-container"></div>
+      </section>
+
+      <!-- Bottom Half: Lobby / Quiz / Roulette Controls -->
+      <section class="deck-panel">
+        <!-- 1. Lobby View -->
+        <div id="view-lobby" class="view-block">
+          <div class="lobby-top">
+            <div>
+              <h3>派对座位表（支持新开标签页同房联机）</h3>
+              <p class="muted">开房间即可自动补齐 AI 牌友，也可复制链接在另一个浏览器标签页打开同房同步！</p>
+            </div>
+            <div class="pack-select">
+              <label for="topic-pack">题库主题：</label>
+              <select id="topic-pack">
+                <option value="all">全部混合（5 题）</option>
+                <option value="city">都市夜生活冷知识</option>
+                <option value="work">职场微醺吐槽</option>
+                <option value="love">情感心理默契局</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="seats-grid" class="seats-grid"></div>
+
+          <div class="lobby-actions">
+            <button id="btn-start-quiz" class="btn primary">🎉 开始 5 轮限时竞答</button>
+            <button id="btn-open-wheel-direct" class="btn secondary">🎡 直接试玩惩罚大转盘</button>
+          </div>
+        </div>
+
+        <!-- 2. Quiz View -->
+        <div id="view-quiz" class="view-block hidden">
+          <div class="quiz-meta">
+            <span id="round-label" class="round-pill">第 1 / 5 题</span>
+            <span id="streak-label" class="streak-pill">🔥 连击 x1</span>
+            <span id="quiz-timer-text" class="timer-pill">12.0s</span>
+          </div>
+          <h2 id="question-title" class="question-title">题目加载中...</h2>
+          <div id="options-grid" class="options-grid"></div>
+          <div id="reveal-banner" class="reveal-banner hidden"></div>
+        </div>
+
+        <!-- 3. Result & Penalty Wheel View -->
+        <div id="view-result" class="view-block hidden">
+          <div class="result-grid">
+            <div>
+              <h3>本局派对积分榜</h3>
+              <div id="leaderboard-list" class="leaderboard-list"></div>
+            </div>
+            <div class="dare-box">
+              <h3>惩罚大转盘（垫底玩家接受挑战）</h3>
+              <div id="dare-result" class="dare-result">点击下方按钮启动 Phaser 3 物理减速转盘！</div>
+              <div class="result-actions">
+                <button id="btn-spin-wheel" class="btn accent">🎡 启动惩罚大转盘</button>
+                <button id="btn-play-again" class="btn primary">再来一局</button>
+                <button id="btn-back-lobby" class="btn secondary">返回房间</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

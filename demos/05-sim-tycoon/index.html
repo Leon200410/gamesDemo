@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>微醺天台 3D | 模拟经营 Demo</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="scene-container"></div>
+
+    <div class="hud-top-left">
+      <div class="brand-card">
+        <span class="genre-badge">模拟经营 · 3D 沙盘</span>
+        <h1>微醺天台 3D</h1>
+        <div class="metrics-row">
+          <div class="metric"><span>资金</span><strong id="cash-val">$350</strong></div>
+          <div class="metric"><span>每秒营收</span><strong id="income-val">+$22/s</strong></div>
+          <div class="metric"><span>人气热度</span><strong id="pop-val">120</strong></div>
+        </div>
+      </div>
+
+      <div class="coop-card">
+        <div class="coop-head">
+          <span>团队共建目标（解锁天台盛典）</span>
+          <span id="coop-text">2 / 10 建筑等级</span>
+        </div>
+        <div class="coop-track"><div id="coop-fill" class="coop-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-right-tools">
+      <button id="btn-ambiance" class="tool-pill">🌙 切换：午夜霓虹</button>
+      <button id="btn-cam-reset" class="tool-pill">🎥 重置视角</button>
+      <button id="btn-visit-friend" class="tool-pill accent">🏘️ 互访好友天台</button>
+    </div>
+
+    <!-- Friend Visit Banner -->
+    <div id="visit-banner" class="visit-banner hidden">
+      <span>正在参观好友「Alex」的 Lv.3 满级天台</span>
+      <button id="btn-like-friend" class="btn primary">👍 点赞并领共建礼包 (+$200)</button>
+      <button id="btn-back-home" class="btn secondary">返回我的天台</button>
+    </div>
+
+    <!-- Selected Tile Inspector -->
+    <div id="inspector-card" class="inspector-card hidden">
+      <div class="insp-head">
+        <strong id="insp-title">调酒吧台 · Lv.1</strong>
+        <button id="btn-close-insp" class="icon-btn">✕</button>
+      </div>
+      <div id="insp-desc" class="insp-desc">当前营收：+$12/s</div>
+      <div class="insp-actions">
+        <button id="btn-upgrade-tile" class="btn primary">升级设施 ($120)</button>
+        <button id="btn-demolish-tile" class="btn danger">拆除回收 (+50%)</button>
+      </div>
+    </div>
+
+    <!-- Bottom Build Palette -->
+    <div class="build-dock" id="build-dock">
+      <div class="dock-hint">先选设施再点击 3D 网格空地建造 · 拖拽旋转视角 / 滚轮缩放</div>
+      <div id="palette-list" class="palette-list"></div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

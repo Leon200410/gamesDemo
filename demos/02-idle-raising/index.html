@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>星穹艺廊 · 经纪人养成 | 放置养成 Demo</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <section class="stage-card">
+        <div class="stage-header">
+          <div>
+            <span class="badge-genre">放置 · 舞台养成</span>
+            <h1>星穹艺廊 · 星夜歌姬「露娜」</h1>
+          </div>
+          <div class="tier-pill" id="stage-tier-pill">阶段 1 · 练习室</div>
+        </div>
+
+        <div id="pixi-stage" class="pixi-stage" title="点击舞台为露娜应援！">
+          <div class="tap-hint">点击舞台应援 · 每次 +<span id="tap-power-val">5</span> 魅力</div>
+        </div>
+
+        <div class="affinity-bar-wrap">
+          <div class="affinity-head">
+            <span>好感度突破进度</span>
+            <span id="affinity-text">0 / 150 魅力</span>
+          </div>
+          <div class="progress-track">
+            <div id="affinity-fill" class="progress-fill"></div>
+          </div>
+          <button id="btn-breakthrough" class="btn breakthrough" disabled>突破境界 · 解锁下一舞台</button>
+        </div>
+      </section>
+
+      <aside class="control-col">
+        <div class="panel stats-panel">
+          <div class="stat-box">
+            <span class="stat-label">当前魅力 / 星币</span>
+            <strong id="currency-val" class="stat-num rose">0</strong>
+            <span id="income-rate" class="stat-sub">+2.0 / 秒</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">应援体力</span>
+            <strong id="stamina-val" class="stat-num gold">30 / 50</strong>
+            <span class="stat-sub">好友互赠可突破上限</span>
+          </div>
+        </div>
+
+        <div class="panel upgrades-panel">
+          <div class="panel-title">经纪人养成路线（点击即时升级）</div>
+          <div id="upgrade-list" class="upgrade-list"></div>
+        </div>
+
+        <div class="panel social-panel">
+          <div class="panel-title">留存与社交裂变验证</div>
+          <div class="social-grid">
+            <button id="btn-offline" class="btn secondary">模拟离线 8 小时收益</button>
+            <button id="btn-gift" class="btn secondary">互赠体力 (+10 馈赠)</button>
+            <button id="btn-share-card" class="btn primary">晒养成进度卡</button>
+            <button id="btn-reset" class="btn ghost">重置存档</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="offline-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-kicker">WELCOME BACK · 8H OFFLINE</div>
+        <h3>欢迎回来！离线巡演收益结算</h3>
+        <p class="modal-desc">在你离开的 8 小时内，露娜完成了舞台自主排练并积累了大量人气：</p>
+        <div class="offline-reward-box">
+          <span>离线总产出</span>
+          <strong id="offline-amount">+0 魅力</strong>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-claim-offline" class="btn primary">一键双倍领取（分享加成）</button>
+          <button id="btn-claim-normal" class="btn secondary">普通领取</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>艺人养成进度卡</h3>
+          <button id="btn-close-share" class="icon-btn">✕</button>
+        </div>
+        <div class="idol-poster">
+          <div class="poster-tag">STARLIGHT GALLERY</div>
+          <div class="poster-name">星夜歌姬 · 露娜</div>
+          <div id="poster-tier" class="poster-tier">舞台境界：练习室</div>
+          <div id="poster-rate" class="poster-rate">实时人气产出：+2.0/秒</div>
+        </div>
+        <button id="btn-copy-invite" class="btn primary full">复制互赠体力 / 炫耀链接</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

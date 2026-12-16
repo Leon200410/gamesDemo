@@ -1,0 +1,10 @@
+{
+  "name": "@games-demo/04-interactive-story",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}

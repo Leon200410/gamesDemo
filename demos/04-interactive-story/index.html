@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>午夜列车 404 | 互动剧情 Demo</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="bg-shader"></canvas>
+
+    <div class="theater-shell">
+      <header class="hud-bar">
+        <div class="title-area">
+          <span class="genre-pill">互动剧情 · 多结局</span>
+          <h1>午夜列车 404</h1>
+        </div>
+
+        <div class="stats-area">
+          <div class="stat-chip">🧠 理智 <strong id="stat-sanity">70</strong></div>
+          <div class="stat-chip rose">💓 心动 <strong id="stat-affection">30</strong></div>
+          <div id="clue-chip" class="stat-chip lock">🔑 隐藏线索：未解锁</div>
+        </div>
+
+        <div class="toolbar">
+          <button id="btn-boost-clue" class="tool-btn accent">助力解锁隐藏线索</button>
+          <button id="btn-auto" class="tool-btn">自动播放：关</button>
+          <button id="btn-history" class="tool-btn">对话记录</button>
+          <button id="btn-tree" class="tool-btn">剧情树 (<span id="ending-count">0</span>/4)</button>
+          <button id="btn-restart" class="tool-btn">重开章节</button>
+        </div>
+      </header>
+
+      <main class="stage-area">
+        <div class="portrait-wrap" id="portrait-wrap"></div>
+
+        <section class="dialogue-box" id="dialogue-box">
+          <div class="speaker-row">
+            <span id="speaker-name" class="speaker-name">旁白</span>
+            <span id="chapter-tag" class="chapter-tag">序章 · 雨夜站台</span>
+          </div>
+          <p id="dialogue-text" class="dialogue-text"></p>
+          <div id="timer-wrap" class="timer-wrap hidden">
+            <div class="timer-label">⏱️ 紧急抉择倒计时：<strong id="timer-sec">10.0</strong>s</div>
+            <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+          </div>
+          <div id="choices-box" class="choices-box"></div>
+          <div id="advance-hint" class="advance-hint">点击文本框继续 →</div>
+        </section>
+      </main>
+    </div>
+
+    <!-- History Modal -->
+    <div id="history-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card wide">
+        <div class="modal-head">
+          <h3>列车对话记录</h3>
+          <button class="icon-btn" data-close="history-modal">✕</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </div>
+
+    <!-- Flowchart / Story Tree Modal -->
+    <div id="tree-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card wide">
+        <div class="modal-head">
+          <h3>剧情分支树与已解锁结局</h3>
+          <button class="icon-btn" data-close="tree-modal">✕</button>
+        </div>
+        <div id="tree-grid" class="tree-grid"></div>
+      </div>
+    </div>
+
+    <!-- Ending Postcard Share Modal -->
+    <div id="postcard-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>结局明信片 · 分享解锁章节</h3>
+          <button class="icon-btn" data-close="postcard-modal">✕</button>
+        </div>
+        <div class="postcard">
+          <div class="postcard-kicker">MIDNIGHT TRAIN 404 · ENDING</div>
+          <h4 id="postcard-title">真相破晓</h4>
+          <p id="postcard-summary" class="postcard-summary"></p>
+          <div id="postcard-stats" class="postcard-stats"></div>
+        </div>
+        <button id="btn-copy-ending" class="btn primary full">复制结局明信片链接</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

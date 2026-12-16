@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>午夜特调 · 合成大师 | 消除合成 Demo</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <section class="vessel-stage">
+        <div class="stage-head">
+          <div>
+            <span class="tag">消除 · 物理合成</span>
+            <h1>午夜特调 · 合成大师</h1>
+          </div>
+          <div class="combo-pill" id="combo-pill">连击 x1</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="game-canvas" width="440" height="620"></canvas>
+          <div id="gameover-overlay" class="overlay hidden">
+            <div class="overlay-card">
+              <div class="overlay-kicker">LAST CALL</div>
+              <h2>酒杯已满 · 本局结束</h2>
+              <p class="final-score">本局得分：<strong id="final-score-val">0</strong></p>
+              <p class="final-best">最高记录：<span id="final-best-val">0</span></p>
+              <div class="overlay-actions">
+                <button id="btn-retry" class="btn primary">再来一局</button>
+                <button id="btn-end-share" class="btn secondary">生成分数挑战卡</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stage-tip">移动指针瞄准，点击画布投放特调球；同款碰撞自动合成为更高阶酒款。</div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="panel-card scores-card">
+          <div class="score-box">
+            <span class="label">当前分数</span>
+            <strong id="score-val" class="value">0</strong>
+          </div>
+          <div class="score-box">
+            <span class="label">历史最高</span>
+            <strong id="best-val" class="value gold">0</strong>
+          </div>
+        </div>
+
+        <div class="panel-card next-card">
+          <div class="card-title">下一杯预览</div>
+          <div class="next-preview">
+            <div id="next-orb" class="next-orb"></div>
+            <div>
+              <div id="next-name" class="next-name">冰块</div>
+              <div id="next-tier" class="next-tier">Tier 1 / 9</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card gallery-card">
+          <div class="card-title">特调图鉴（分数解锁奖励）</div>
+          <div id="reward-list" class="reward-list"></div>
+        </div>
+
+        <div class="panel-card actions-card">
+          <div class="card-title">社交裂变与操作</div>
+          <button id="btn-rescue" class="btn accent">
+            <span>卡关求助 · 好友助力消一球</span>
+            <span id="rescue-count" class="count-pill">2/2</span>
+          </button>
+          <button id="btn-challenge" class="btn secondary">生成分数挑战卡</button>
+          <button id="btn-restart" class="btn ghost">重新开始本局</button>
+        </div>
+      </aside>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>午夜特调 · 分数挑战卡</h3>
+          <button id="btn-close-share" class="icon-btn">✕</button>
+        </div>
+        <div class="challenge-poster">
+          <div class="poster-badge">SPEAKEASY CHALLENGE</div>
+          <div class="poster-score" id="poster-score">0 分</div>
+          <div class="poster-rank" id="poster-rank">已解锁：微醺见习生</div>
+          <p class="poster-desc">我在《午夜特调》合成出了高阶酒款，敢来挑战我的记录吗？</p>
+        </div>
+        <div class="share-link-row">
+          <input id="share-url-input" type="text" readonly />
+          <button id="btn-copy-share" class="btn primary">复制挑战链接</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
