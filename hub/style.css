@@ -663,7 +663,7 @@ select {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 8px;
   padding: 12px 20px 16px;
   background: linear-gradient(to top, rgba(9, 13, 22, 0.82), transparent);

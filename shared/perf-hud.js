@@ -26,15 +26,16 @@ export function mountPerfHud({
     const isTopLeft = position === 'top-left';
     Object.assign(hud.style, {
       position: 'fixed',
-      top: '12px',
+      top: 'calc(8px + env(safe-area-inset-top))',
       [isTopLeft ? 'left' : 'right']: '12px',
       zIndex: '9999',
       display: 'flex',
       alignItems: 'center',
-      gap: '8px',
-      padding: '6px 12px',
+      gap: '2px',
+      padding: '0 8px',
+      minHeight: '36px',
       borderRadius: '999px',
-      background: 'rgba(10, 14, 24, 0.7)',
+      background: 'rgba(10, 14, 24, 0.72)',
       backdropFilter: 'blur(12px)',
       WebkitBackdropFilter: 'blur(12px)',
       border: '1px solid rgba(255, 255, 255, 0.16)',
@@ -53,10 +54,13 @@ export function mountPerfHud({
       backLink.href = backHref;
       backLink.textContent = '← 返回大厅';
       Object.assign(backLink.style, {
+        display: 'inline-flex',
+        alignItems: 'center',
+        minHeight: '36px',
         color: '#F8FAFC',
         textDecoration: 'none',
         fontWeight: '700',
-        paddingRight: '8px',
+        padding: '0 10px 0 4px',
         borderRight: '1px solid rgba(255, 255, 255, 0.16)',
       });
       backLink.addEventListener('mouseenter', () => {
@@ -73,12 +77,17 @@ export function mountPerfHud({
     muteBtn.title = '切换音效';
     muteBtn.textContent = sound.isMuted() ? '🔇' : '🔊';
     Object.assign(muteBtn.style, {
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minWidth: '36px',
+      minHeight: '36px',
       background: 'transparent',
       border: 'none',
       color: '#F8FAFC',
       cursor: 'pointer',
-      fontSize: '13px',
-      padding: '2px 4px',
+      fontSize: '14px',
+      padding: '0 4px',
       lineHeight: '1',
     });
     muteBtn.addEventListener('click', () => {

@@ -10,6 +10,9 @@ import storyLuchen from '../shared/art/story-luchen.jpg';
 import storyInformant from '../shared/art/story-informant.jpg';
 import coverTycoon from '../shared/art/cover-tycoon.jpg';
 import coverParty from '../shared/art/cover-party.jpg';
+import examRushCover from '../shared/art/exam-rush-cover.jpg';
+import examRushBoss from '../shared/art/exam-rush-boss.jpg';
+import examRushWeapons from '../shared/art/exam-rush-weapons.jpg';
 
 export const CATEGORIES = [
   { id: 'all', label: '全部' },
@@ -19,6 +22,7 @@ export const CATEGORIES = [
   { id: 'story', label: '互动剧情' },
   { id: 'tycoon', label: '模拟经营' },
   { id: 'party', label: '派对竞技' },
+  { id: 'action', label: '动作射击' },
 ];
 
 export const VIBES = [
@@ -368,6 +372,62 @@ export const DEMOS = [
       { uid: 'npc-604', name: '喵喵抢答', avatar: '🐱', score: 490, meta: '2 连击' },
     ],
   },
+  {
+    id: '07-exam-rush',
+    key: '7',
+    title: '冲刺押题卷',
+    shortTitle: '冲刺押题卷',
+    developer: '晨光自习室',
+    categoryId: 'action',
+    categoryLabel: '动作射击',
+    vibes: ['relax', 'strategy'],
+    genre: '算术冲刺',
+    tags: ['轻松解压', '高分挑战', '单手畅玩', '校园冲刺'],
+    cover: examRushCover,
+    icon: examRushCover,
+    screenshots: [
+      { url: examRushCover, caption: '阳光备考长廊与红蓝算术翻盘门' },
+      { url: examRushBoss, caption: '终极压轴卷魔王与考场拱门决战' },
+      { url: examRushWeapons, caption: '五阶试卷进化与高能清屏笔锋' },
+    ],
+    baseRating: 9.3,
+    ratingDist: [70, 19, 6, 3, 2],
+    playCountBase: 112600,
+    scoreUnit: '分',
+    preferredViewport: 'portrait',
+    editorialQuote: '把让人头皮发麻的扣分红门硬生生打成提分蓝门，升到押题密卷满屏扫题那一刻，比考完最后一科还解压！',
+    desc: '阳光洒满备考冲刺长廊，距离铃响只剩最后九十秒！单指左右滑行躲避粗心红门，用连续发光笔锋把扣分门逆转为提分蓝门，击破封印书箱将试卷从随堂小测一路进化为考神押题密卷，率领分身小队横扫选择题方阵、完形重甲与函数大题，击败终极压轴卷魔王，向状元分数线发起冲刺！',
+    devNote: '我们把刷题时的紧迫感做成了轻快明亮的阳光跑酷。最让人上头的瞬间，是差两步就要撞上扣分门时硬生生把它打翻成蓝门，希望每一局都能给你带来“稳稳提分”的痛快手感。',
+    href: './demos/07-exam-rush/index.html',
+    seedReviews: [
+      {
+        id: 'r-07-1',
+        author: '熬夜刷题王',
+        avatar: '✏️',
+        rating: 5,
+        playMinutes: 58,
+        date: '2026-12-20',
+        text: '把 -18 红门卡着最后一秒打成蓝门再拐进 ×2 那一下太爽了！刚打到 692 分上了清北线，继续冲状元！',
+        likes: 164,
+      },
+      {
+        id: 'r-07-2',
+        author: '早八不迟到',
+        avatar: '📚',
+        rating: 5,
+        playMinutes: 35,
+        date: '2026-12-21',
+        text: '画风好清爽，阳光照进走廊看着特别舒服。绿皮模拟卷切到紫金真题卷那一下清屏贼解压，通勤坐地铁刚好两局。',
+        likes: 92,
+      },
+    ],
+    seedLeaderboard: [
+      { uid: 'npc-701', name: '理科状元阿航', avatar: '🏆', score: 738, meta: '状元 · 押题密卷' },
+      { uid: 'npc-702', name: '清北保送生', avatar: '🎓', score: 696, meta: '清北线 · 64人' },
+      { uid: 'npc-703', name: '数学满分开挂', avatar: '📐', score: 658, meta: '985 · 翻蓝6次' },
+      { uid: 'npc-704', name: '林间小鹿', avatar: '🌟', score: 604, meta: '211 · 绿皮模拟' },
+    ],
+  },
 ];
 
 export function getDemoById(id) {
@@ -396,6 +456,12 @@ export function formatSaveSummary(demoId, data) {
     case '05-sim-tycoon': {
       const count = Array.isArray(data.layout) ? data.layout.length : 0;
       return `资金 $${Number(data.cash || 0).toLocaleString()} · ${count} 座设施`;
+    }
+    case '07-exam-rush': {
+      const best = Number(data.bestScore || 0);
+      const credits = Number(data.credits || 0);
+      const tier = Math.min(5, Math.max(1, Number(data.bestWeaponTier || 1)));
+      return `最高 ${best} 分 · 学分 ${credits} · 最高 T${tier}`;
     }
     default:
       return '进度已自动保存';

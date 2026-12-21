@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>冲刺押题卷</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B8CFF'/%3E%3Crect x='14' y='12' width='36' height='40' rx='6' fill='%23FFFFFF'/%3E%3Cpath d='M22 25h20M22 33h14' stroke='%2394A3B8' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M22 41l6 6 14-13' fill='none' stroke='%23FF5A5F' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- 桌面端左侧氛围信息栏 -->
+      <aside class="wing-panel wing-left" aria-label="试卷装备信息">
+        <div class="wing-card brand-card">
+          <div class="brand-kicker">晨光自习室</div>
+          <h1 class="brand-title">冲刺押题卷</h1>
+          <p class="brand-sub">备考冲刺长廊</p>
+        </div>
+
+        <div class="wing-card">
+          <div class="wing-heading">试卷装备</div>
+          <div id="desk-weapon-badge" class="weapon-showcase tier-1">
+            <div class="weapon-tier-tag" id="desk-weapon-tier">T1</div>
+            <div class="weapon-meta">
+              <div class="weapon-name" id="desk-weapon-name">随堂小测</div>
+              <div class="weapon-desc" id="desk-weapon-desc">精准单发墨点 · 3.6发/s</div>
+            </div>
+          </div>
+          <div class="tier-dots" id="desk-tier-dots">
+            <span class="active"></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="wing-card">
+          <div class="wing-heading">本局增益</div>
+          <ul class="stat-list">
+            <li><span>答题射速</span><strong id="desk-buff-rate">+0%</strong></li>
+            <li><span>答题笔锋</span><strong id="desk-buff-dmg">+0%</strong></li>
+            <li><span>狂热连笔</span><strong id="desk-fever-state" class="muted">待触发</strong></li>
+          </ul>
+        </div>
+
+        <div class="wing-card tips-card">
+          <div class="wing-heading">操作指南</div>
+          <div class="key-tip"><kbd>←</kbd><kbd>→</kbd> 或 <kbd>A</kbd><kbd>D</kbd> 左右走位</div>
+          <div class="key-tip">鼠标移动 / 拖拽长廊也可直接走位</div>
+          <div class="key-tip"><kbd>空格</kbd> 暂停 / 继续</div>
+          <div class="tip-highlight">连续射击扣分红门，可翻转为提分蓝门！</div>
+        </div>
+      </aside>
+
+      <!-- 核心冲刺长廊舞台 -->
+      <main class="stage-column">
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas id="game-canvas"></canvas>
+
+          <!-- 局内顶部紧凑 HUD -->
+          <header id="battle-hud" class="battle-hud hidden">
+            <div class="hud-row hud-row-top">
+              <button id="btn-pause" class="hud-icon-btn" type="button" aria-label="暂停游戏">II</button>
+              <div class="progress-wrap">
+                <div class="progress-meta">
+                  <span id="hud-stage-label">一模测试</span>
+                  <strong id="hud-progress-pct">0%</strong>
+                </div>
+                <div class="progress-track">
+                  <div id="hud-progress-fill" class="progress-fill"></div>
+                </div>
+              </div>
+              <div class="score-chip">
+                <span class="chip-unit">估分</span>
+                <strong id="hud-score">0</strong>
+              </div>
+            </div>
+
+            <div class="hud-row hud-row-mini">
+              <span class="mini-pill" id="hud-weapon-pill">T1 随堂小测</span>
+              <span class="mini-pill gold" id="hud-credit-pill">★ 0</span>
+              <span class="mini-pill mint" id="hud-flip-pill">翻蓝 ×0</span>
+              <span class="mini-pill fever hidden" id="hud-fever-pill">狂热连笔</span>
+            </div>
+
+            <!-- Boss 专属血条 -->
+            <div id="boss-bar" class="boss-bar hidden">
+              <div class="boss-bar-head">
+                <span id="boss-name">解析几何巨兽</span>
+                <strong id="boss-hp-text">1450</strong>
+              </div>
+              <div class="boss-track">
+                <div id="boss-hp-fill" class="boss-fill"></div>
+              </div>
+            </div>
+          </header>
+
+          <!-- 底部触控引导带（手机竖屏专属不遮挡滑动区） -->
+          <div id="touch-bar" class="touch-bar hidden">
+            <span class="touch-arrows">◀</span>
+            <span class="touch-label">左右滑动走位</span>
+            <span class="touch-arrows">▶</span>
+          </div>
+
+          <!-- 标题与自习室整备覆层 -->
+          <section id="title-overlay" class="overlay title-overlay" aria-label="开始与整备">
+            <div class="prep-card">
+              <div class="prep-header">
+                <div class="prep-brand">
+                  <span class="prep-kicker prep-kicker-mob">晨光自习室 · 备考冲刺长廊</span>
+                  <h2 class="prep-title prep-title-mob">冲刺押题卷</h2>
+                  <span class="prep-kicker prep-kicker-desk">自习室整备 · 选择模拟卷</span>
+                </div>
+                <div class="credit-wallet" aria-label="当前学分">
+                  <span>⭐</span>
+                  <strong id="wallet-credits">80</strong>
+                </div>
+              </div>
+
+              <div class="stage-picker" id="stage-picker" role="tablist" aria-label="选择模拟关卡">
+                <!-- 动态渲染 -->
+              </div>
+
+              <div class="prep-stats-bar">
+                <span>历史最高 <strong id="prep-best-score">0</strong> 分</span>
+                <span>起手分身 <strong id="prep-start-squad">3</strong> 名</span>
+              </div>
+
+              <div class="upgrades-grid" id="upgrades-grid">
+                <!-- 4 项局外学分升级 -->
+              </div>
+
+              <div class="prep-actions">
+                <button id="btn-boost-prep" class="btn secondary" type="button">
+                  <span id="boost-prep-label">⚡ 考前助力 +5人</span>
+                </button>
+                <button id="btn-start" class="btn primary" type="button">开始冲刺</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 暂停弹窗 -->
+          <section id="pause-overlay" class="overlay modal-overlay hidden" role="dialog" aria-modal="true">
+            <div class="modal-card center">
+              <div class="modal-kicker">备考暂歇</div>
+              <h3 class="modal-title">已暂停冲刺</h3>
+              <p class="modal-desc">调整好状态，随时继续把扣分红门打成提分蓝门！</p>
+              <div class="modal-actions">
+                <button id="btn-resume" class="btn primary full" type="button">继续冲刺</button>
+                <button id="btn-pause-restart" class="btn soft full" type="button">重新开跑</button>
+                <button id="btn-pause-home" class="btn ghost full" type="button">返回整备</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 错题续考（复活助力）弹窗 -->
+          <section id="revive-overlay" class="overlay modal-overlay hidden" role="dialog" aria-modal="true">
+            <div class="modal-card center">
+              <div class="modal-kicker coral">错题抢救</div>
+              <h3 class="modal-title">分身暂歇，还能翻盘！</h3>
+              <p class="modal-desc">
+                立即唤醒 <strong id="revive-count-preview">12</strong> 名学习分身并释放清屏护盾，继续冲向金榜拱门！
+              </p>
+              <div class="modal-actions">
+                <button id="btn-revive-boost" class="btn primary full" type="button">
+                  ✨ 好友助力复活一次
+                </button>
+                <button id="btn-revive-skip" class="btn ghost full" type="button">直接交卷结算</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 结算印章弹窗 -->
+          <section id="result-overlay" class="overlay modal-overlay hidden" role="dialog" aria-modal="true">
+            <div class="modal-card result-card center">
+              <div id="result-stamp" class="exam-stamp">985</div>
+              <div class="modal-kicker" id="result-kicker">模拟交卷 · 成绩单</div>
+              <div class="result-score-line">
+                <strong id="result-score">0</strong>
+                <span>分</span>
+              </div>
+              <div class="result-stars" id="result-stars">★★☆</div>
+              <p class="result-tip" id="result-tip"></p>
+
+              <div class="rank-ruler" aria-hidden="true">
+                <div class="rank-ruler-track">
+                  <div id="result-ruler-fill" class="rank-ruler-fill"></div>
+                </div>
+                <div class="rank-ruler-ticks">
+                  <span>450</span><span>560</span><span>620</span><span>680</span><span>705</span>
+                </div>
+              </div>
+
+              <div class="result-metrics">
+                <div class="metric-box">
+                  <span>获得学分</span>
+                  <strong id="res-credits" class="gold">+0</strong>
+                </div>
+                <div class="metric-box">
+                  <span>最高卷阶</span>
+                  <strong id="res-weapon">T1</strong>
+                </div>
+                <div class="metric-box">
+                  <span>翻蓝红门</span>
+                  <strong id="res-flips" class="mint">0</strong>
+                </div>
+                <div class="metric-box">
+                  <span id="res-fourth-label">剩余分身</span>
+                  <strong id="res-fourth-val">0</strong>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button id="btn-result-primary" class="btn primary full" type="button">再来一局</button>
+                <div class="action-split">
+                  <button id="btn-result-home" class="btn soft" type="button">整备升级</button>
+                  <button id="btn-result-share" class="btn secondary" type="button">分享战绩卡</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 战绩分享海报弹窗 -->
+          <section id="share-overlay" class="overlay modal-overlay hidden" role="dialog" aria-modal="true">
+            <div class="modal-card center">
+              <div class="modal-head-row">
+                <h3>金榜战绩卡</h3>
+                <button id="btn-close-share" class="hud-icon-btn light" type="button" aria-label="关闭">✕</button>
+              </div>
+              <div class="share-poster">
+                <div class="poster-tag">冲刺押题卷 · 成绩单</div>
+                <div class="poster-score" id="poster-score">0 分</div>
+                <div class="poster-rank" id="poster-rank">称号：本科线</div>
+                <p class="poster-desc" id="poster-desc">我在《冲刺押题卷》里连翻红门冲过终点，来挑战我的高考估分吧！</p>
+              </div>
+              <div class="share-link-box">
+                <input id="share-url-input" type="text" readonly />
+                <button id="btn-copy-link" class="btn primary" type="button">复制</button>
+              </div>
+            </div>
+          </section>
+
+          <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+        </div>
+      </main>
+
+      <!-- 桌面端右侧实时考级标尺与榜单 -->
+      <aside class="wing-panel wing-right" aria-label="实时考级与榜单">
+        <div class="wing-card">
+          <div class="wing-heading">实时预估考级</div>
+          <div class="desk-score-hero">
+            <strong id="desk-score">0</strong>
+            <span>分</span>
+          </div>
+          <div class="desk-rank-line">
+            <span id="desk-rank-badge" class="rank-pill">复读再战</span>
+            <span id="desk-rank-gap" class="rank-gap">距本科线 450 分</span>
+          </div>
+          <div class="rank-ruler">
+            <div class="rank-ruler-track">
+              <div id="desk-ruler-fill" class="rank-ruler-fill"></div>
+            </div>
+            <div class="rank-ruler-ticks">
+              <span>450</span><span>560</span><span>620</span><span>680</span><span>705</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wing-card">
+          <div class="wing-heading">本局数据</div>
+          <ul class="stat-list">
+            <li><span>当前分身</span><strong id="desk-squad">3 人</strong></li>
+            <li><span>翻蓝红门</span><strong id="desk-flips" class="mint">0 次</strong></li>
+            <li><span>拾取学分</span><strong id="desk-coins" class="gold">+0</strong></li>
+            <li><span>击败题怪</span><strong id="desk-kills">0 只</strong></li>
+          </ul>
+        </div>
+
+        <div class="wing-card">
+          <div class="wing-heading">冲刺高分榜</div>
+          <ul id="desk-leaderboard" class="leaderboard-list"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

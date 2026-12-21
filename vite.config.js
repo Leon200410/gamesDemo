@@ -13,6 +13,7 @@ export default defineConfig({
         '04-interactive-story': resolve(__dirname, 'demos/04-interactive-story/index.html'),
         '05-sim-tycoon': resolve(__dirname, 'demos/05-sim-tycoon/index.html'),
         '06-party-quiz': resolve(__dirname, 'demos/06-party-quiz/index.html'),
+        '07-exam-rush': resolve(__dirname, 'demos/07-exam-rush/index.html'),
       },
     },
   },
