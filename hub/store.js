@@ -7,9 +7,9 @@ const defaultState = () => ({
   muted: false,
   user: {
     uid: `guest-${Math.random().toString(36).slice(2, 8)}`,
-    nickname: 'Tap游客',
+    nickname: '玩家',
     avatar: '🎮',
-    bio: '热爱精品 Web 3D 小游戏的体验官',
+    bio: '发现好游戏',
   },
   favorites: ['03-card-battle', '04-interactive-story'],
   playHistory: {},
@@ -257,7 +257,7 @@ class PlatformStore {
     const mine = this.state.scores[demo.id];
     if (mine && mine.best > 0) {
       const metaLabel =
-        mine.meta?.tier || mine.meta?.ending || mine.meta?.endings || (mine.meta?.turns ? `${mine.meta.turns} 回合` : 'h5api 实测');
+        mine.meta?.tier || mine.meta?.ending || mine.meta?.endings || (mine.meta?.turns ? `${mine.meta.turns} 回合` : '最高纪录');
       rows.push({
         uid: this.state.user.uid,
         name: `${this.state.user.nickname} (我)`,

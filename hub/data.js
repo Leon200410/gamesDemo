@@ -12,7 +12,7 @@ import coverTycoon from '../shared/art/cover-tycoon.jpg';
 import coverParty from '../shared/art/cover-party.jpg';
 
 export const CATEGORIES = [
-  { id: 'all', label: '全部游戏' },
+  { id: 'all', label: '全部' },
   { id: 'casual', label: '消除合成' },
   { id: 'idle', label: '放置养成' },
   { id: 'card', label: '策略卡牌' },
@@ -21,37 +21,41 @@ export const CATEGORIES = [
   { id: 'party', label: '派对竞技' },
 ];
 
+export const VIBES = [
+  { id: 'all', label: '全部' },
+  { id: 'relax', label: '轻松解压' },
+  { id: 'strategy', label: '策略烧脑' },
+  { id: 'story', label: '剧情沉浸' },
+  { id: 'social', label: '多人互动' },
+];
+
 export const DEMOS = [
   {
     id: '01-match-merge',
     key: '1',
-    title: '午夜特调 3D · 水晶酒槽',
-    shortTitle: '午夜特调 3D',
-    developer: 'Afterhours 调酒实验室',
+    title: '午夜特调',
+    shortTitle: '午夜特调',
+    developer: 'Afterhours Studio',
     categoryId: 'casual',
     categoryLabel: '消除合成',
-    genre: '物理合成 · 解压',
-    tags: ['物理碰撞', 'PBR 水晶', '好友助力', '秒开 H5'],
+    vibes: ['relax'],
+    genre: '物理解压',
+    tags: ['轻松解压', '高分挑战', '好友助力', '单手畅玩'],
     cover: coverMerge,
     icon: coverMerge,
     screenshots: [
-      { url: coverMerge, caption: '3D 玻璃黄铜酒槽与 9 阶高透物理水晶球' },
-      { url: coverTycoon, caption: 'Afterhours 系列微醺夜场光影语言' },
-      { url: coverParty, caption: '碎晶爆发粒子与好友助力消球玩法' },
+      { url: coverMerge, caption: '水晶酒槽与 9 阶特调酒球' },
+      { url: coverTycoon, caption: '微醺夜场氛围与光影质感' },
+      { url: coverParty, caption: '碎晶爆发与连击合成体验' },
     ],
     baseRating: 9.2,
     ratingDist: [68, 20, 7, 3, 2],
     playCountBase: 142800,
     scoreUnit: '分',
-    engine: 'Three.js PBR + Matter.js',
-    engineTag: 'Three.js + Matter.js',
-    bundleSize: '~610 KB',
-    coldStart: '<300ms',
     preferredViewport: 'portrait',
-    shareHook: '消球助力 / 分数挑战卡',
-    editorialQuote: '把经典“合成大西瓜”搬进带折射高光的 3D 黄铜酒槽，碰撞清脆、连击上头，通勤三分钟刚好一局。',
-    desc: '3D 玻璃黄铜展示槽、9 阶高透物理水晶酒球、碎晶爆发与冲击波特效。在酒槽内瞄准投放同阶特调球，碰撞合成黄金王冠，支持 4399 平台激励消球助力与分数排行榜。',
-    devNote: '针对 H5 沙盒首包做了极致裁剪：用 Matter.js 承担 2D 稳定物理求解，Three.js PBR + RoomEnvironment 负责实时高光与泛光渲染，低端机也能稳定 60 FPS。',
+    editorialQuote: '把经典合成搬进带折射高光的水晶酒槽，碰撞清脆、连击上头，通勤三分钟刚好一局。',
+    desc: '在黄铜玻璃酒槽中瞄准投放同阶特调球，碰撞即可层层合成为珍稀黄金王冠。每次连击都有清脆碎晶爆发，遇到瓶颈还能使用消球助力逆转局势。',
+    devNote: '我们花了很多时间打磨球体碰撞的阻尼与清脆音效，希望每一次合成都像调酒师摇晃冰杯一样解压顺手。',
     href: './demos/01-match-merge/index.html',
     seedReviews: [
       {
@@ -61,7 +65,7 @@ export const DEMOS = [
         rating: 5,
         playMinutes: 46,
         date: '2026-12-18',
-        text: '物理手感比普通 2D 合成舒服太多，琥珀球合成玫瑰那一下碎晶爆开特别解压！平台竖屏模式也很顺手。',
+        text: '物理手感比普通合成舒服太多，琥珀球合成玫瑰那一下碎晶爆开特别解压！竖屏玩也很顺手。',
         likes: 128,
       },
       {
@@ -71,7 +75,7 @@ export const DEMOS = [
         rating: 4,
         playMinutes: 22,
         date: '2026-12-19',
-        text: '加载真的快，几乎点开就玩。希望后续能加一个“摇晃酒槽”道具和每周好友挑战榜。',
+        text: '点开就能玩，很适合摸鱼和睡前来一局。希望后续能加一个“摇晃酒槽”道具和每周好友榜。',
         likes: 54,
       },
     ],
@@ -85,33 +89,29 @@ export const DEMOS = [
   {
     id: '02-idle-raising',
     key: '2',
-    title: '星穹艺廊 3D · 歌姬舞台',
-    shortTitle: '星穹艺廊 3D',
-    developer: 'Starlight 互动工坊',
+    title: '星穹艺廊',
+    shortTitle: '星穹艺廊',
+    developer: 'Starlight 工坊',
     categoryId: 'idle',
     categoryLabel: '放置养成',
-    genre: '3D 舞台 · 挂机',
-    tags: ['Orbit 环绕', '离线收益', '云存档', '舞美升级'],
+    vibes: ['relax'],
+    genre: '舞台挂机',
+    tags: ['自由视角', '离线收益', '舞台养成', '自动存档'],
     cover: lunaIdol,
     icon: lunaIdol,
     screenshots: [
-      { url: lunaIdol, caption: '露娜主角立绘与 3D 大理石聚光灯主舞台' },
-      { url: coverParty, caption: '扫射聚光灯柱与动态律动灯光环' },
-      { url: coverTycoon, caption: '4 阶段境界突破解锁全新舞美道具' },
+      { url: lunaIdol, caption: '露娜与大理石聚光灯主舞台' },
+      { url: coverParty, caption: '扫射聚光灯柱与动态律动光环' },
+      { url: coverTycoon, caption: '4 阶段境界突破解锁全新舞美' },
     ],
     baseRating: 8.9,
     ratingDist: [61, 23, 10, 4, 2],
     playCountBase: 98500,
     scoreUnit: '魅力',
-    engine: 'Three.js PBR + Bloom + GSAP',
-    engineTag: 'Three.js PBR + Bloom',
-    bundleSize: '~540 KB',
-    coldStart: '<280ms',
     preferredViewport: 'desktop',
-    shareHook: '互赠体力 / 8h 离线双倍',
-    editorialQuote: '可 360° 拖拽欣赏的 3D 聚光灯舞台，每一次升级都会实打实长出新灯架与舞美，挂机也极具仪式感。',
-    desc: '可旋转 3D 大理石聚光灯舞台、实体化升级舞美道具、4 阶段境界突破。搭配 4399 云存档自动同步魅力进度，以及 8 小时离线收益双倍助力领取。',
-    devNote: '使用 ACES Filmic 色调映射和选择性 UnrealBloom，只让舞台灯带和光环泛光，保证人物立绘清晰不糊。进度每 6 秒自动同步到宿主云存档。',
+    editorialQuote: '可自由环绕欣赏的聚光灯舞台，每一次升级都会实打实长出新灯架与舞美，挂机也充满仪式感。',
+    desc: '陪伴歌姬露娜从练习室一路登上星穹巡演舞台。拖拽旋转即可多角度欣赏舞台演出，升级灯架、音效与舞美不断提升魅力产出，离线 8 小时也能收获丰厚人气。',
+    devNote: '我们希望放置养成不只是数字跳动，所以每次升级都会在舞台上新增真实的舞美装置，让你看得见露娜一步步成长。',
     href: './demos/02-idle-raising/index.html',
     seedReviews: [
       {
@@ -121,7 +121,7 @@ export const DEMOS = [
         rating: 5,
         playMinutes: 85,
         date: '2026-12-16',
-        text: '舞台视角能自由转这点很加分，点歌姬升级灯架非常有成就感，双倍离线助力弹窗也很丝滑。',
+        text: '舞台视角能自由转这点很加分，升级灯架非常有成就感，回来领离线收益也很爽。',
         likes: 93,
       },
       {
@@ -131,7 +131,7 @@ export const DEMOS = [
         rating: 4,
         playMinutes: 34,
         date: '2026-12-20',
-        text: '挂在电脑副屏里看灯光扫来扫去挺治愈的，建议增加几套舞台配色皮肤切换。',
+        text: '挂在副屏里看灯光扫来扫去挺治愈的，建议增加几套舞台配色皮肤切换。',
         likes: 41,
       },
     ],
@@ -145,19 +145,20 @@ export const DEMOS = [
   {
     id: '03-card-battle',
     key: '3',
-    title: '暗夜牌局 3D · 红桃女爵',
-    shortTitle: '暗夜牌局 3D',
+    title: '暗夜牌局',
+    shortTitle: '暗夜牌局',
     developer: 'Velvet Table 工作室',
     categoryId: 'card',
     categoryLabel: '策略卡牌',
-    genre: '肉鸽卡牌 · 对决',
-    tags: ['3D 牌桌', '弧形牌扇', '全息卡面', 'Boss 战'],
+    vibes: ['strategy'],
+    genre: '卡牌对决',
+    tags: ['策略构筑', 'Boss 挑战', '协战大招', '全息卡面'],
     cover: victoriaBoss,
     icon: victoriaBoss,
     screenshots: [
-      { url: victoriaBoss, caption: 'Boss 红桃女爵 · 维多利亚圣碑' },
-      { url: cardAttack, caption: '绯红斩击 · 攻击系全息塔罗' },
-      { url: cardDefense, caption: '曜石护盾 · 防御系全息塔罗' },
+      { url: victoriaBoss, caption: '红桃女爵 · 维多利亚' },
+      { url: cardAttack, caption: '绯红斩击 · 攻击系塔罗' },
+      { url: cardDefense, caption: '曜石护盾 · 防御系塔罗' },
       { url: cardPoison, caption: '翡翠淬毒 · 持续伤害流' },
       { url: cardArcane, caption: '星辉奥术 · 爆发连锁卡' },
     ],
@@ -165,15 +166,10 @@ export const DEMOS = [
     ratingDist: [74, 17, 5, 2, 2],
     playCountBase: 118200,
     scoreUnit: '战力分',
-    engine: 'Three.js 3D 牌桌 + 弧形牌扇',
-    engineTag: 'Three.js 3D',
-    bundleSize: '~580 KB',
-    coldStart: '<290ms',
     preferredViewport: 'desktop',
-    shareHook: '2v2 协战 / 约战链接',
-    editorialQuote: '全息倾斜反光的塔罗手牌配上 3D 能量水晶与弹道斩击，轻量化 Web 端也能做出极具桌游厚重感的 Boss 对决。',
-    desc: '3D 丝绒赌桌与悬浮能量水晶、Boss 圣碑、塔罗全息手牌与 3D 弹道斩击特效。自由切换黑客/调酒师协战搭档，积攒 100% 能量释放逆转战局的协战大招。',
-    devNote: '通过 DOM 3D CSS 透视实现跟手全息卡牌扇形，底层 WebGL 同步驱动护盾穹顶、能量水晶与斩击弹道，兼顾文字清晰度与 3D 空间光影。',
+    editorialQuote: '全息倾斜反光的塔罗手牌配上立体牌桌与能量水晶，带来厚重爽快的 Boss 对决体验。',
+    desc: '坐上暗夜丝绒牌桌，挑战强敌红桃女爵维多利亚。灵活搭配攻击、护盾与中毒卡牌，切换黑客或调酒师协战搭档，积满能量释放逆转战局的协战大招。',
+    devNote: '我们为每张塔罗卡牌都绘制了专属插画和光影倾斜效果，让每一次抽牌与出牌都充满桌游仪式感。',
     href: './demos/03-card-battle/index.html',
     seedReviews: [
       {
@@ -193,7 +189,7 @@ export const DEMOS = [
         rating: 5,
         playMinutes: 39,
         date: '2026-12-19',
-        text: '能量水晶熄灭和点亮的反馈很直观，希望早日把 2v2 真实联机也开放出来。',
+        text: '能量水晶熄灭和点亮的反馈很直观，希望早日把双人联机约战也开放出来。',
         likes: 72,
       },
     ],
@@ -207,17 +203,18 @@ export const DEMOS = [
   {
     id: '04-interactive-story',
     key: '4',
-    title: '午夜列车 404 · 剧场版',
+    title: '午夜列车 404',
     shortTitle: '午夜列车 404',
     developer: 'RainyWindow 剧场组',
     categoryId: 'story',
     categoryLabel: '互动剧情',
-    genre: '悬疑剧场 · 多结局',
-    tags: ['WebGL2 Shader', '10s 抉择', '4 大结局', '极速秒开'],
+    vibes: ['story'],
+    genre: '悬疑剧场',
+    tags: ['剧情沉浸', '悬疑推理', '多分支结局', '限时抉择'],
     cover: storySuwan,
     icon: storySuwan,
     screenshots: [
-      { url: storySuwan, caption: '女主苏晚 · 404 列车关键见证者' },
+      { url: storySuwan, caption: '苏晚 · 404 列车关键见证者' },
       { url: storyLuchen, caption: '陆沉 · 掌握列车时刻表谜团' },
       { url: storyInformant, caption: '线人 · 藏于第四节车厢的秘密' },
     ],
@@ -225,15 +222,10 @@ export const DEMOS = [
     ratingDist: [78, 15, 4, 2, 1],
     playCountBase: 164900,
     scoreUnit: '探索分',
-    engine: 'WebGL2 雨夜视差 Shader',
-    engineTag: 'WebGL2 GLSL',
-    bundleSize: '<40 KB',
-    coldStart: '<120ms',
     preferredViewport: 'desktop',
-    shareHook: '结局明信片 / 助力解锁线索',
-    editorialQuote: '代码体量不到 40KB，却用一段手写 GLSL 雨夜散景着色器把人瞬间拉进悬疑午夜列车，真正的“秒开剧场”。',
-    desc: 'GPU 车窗雨滴与霓虹散景视差着色器、精品立绘演出、10 秒限时紧急抉择与 4 大多分支结局。支持剧情分支树回溯、对话记录查看与平台助力解锁隐藏线索。',
-    devNote: '零重型 3D 引擎依赖，核心背景完全由原生 WebGL2 片元着色器实时绘制，首屏加载不足 120ms，是 H5 社交裂变场景的最优技术选型。',
+    editorialQuote: '窗外雨滴滑落、霓虹光影摇曳，一段紧迫又浪漫的午夜悬疑旅程，让人一口气刷完四个结局。',
+    desc: '零点四十分，暴雨敲打着 404 次午夜列车的车窗。在 10 秒限时抉择中权衡理智与心动，借助隐藏线索与剧情树回溯，揭开第四节车厢尘封的真相并收集 4 种结局明信片。',
+    devNote: '灵感来自深夜末班车上模糊的雨窗霓虹。我们尽量把界面留给文字、呼吸感与角色眼神，希望你像看一场互动电影。',
     href: './demos/04-interactive-story/index.html',
     seedReviews: [
       {
@@ -243,7 +235,7 @@ export const DEMOS = [
         rating: 5,
         playMinutes: 51,
         date: '2026-12-15',
-        text: '雨滴在车窗上滑落的反光氛围感绝了！10 秒倒计时选线索那一刻心跳加速，已集齐 4 个结局。',
+        text: '雨滴在车窗上滑落的氛围感绝了！10 秒倒计时选线索那一刻心跳加速，已集齐 4 个结局。',
         likes: 204,
       },
       {
@@ -253,7 +245,7 @@ export const DEMOS = [
         rating: 5,
         playMinutes: 29,
         date: '2026-12-20',
-        text: '用平台好友助力解开了第四节车厢隐藏线索，真相破晓结局非常浪漫，求后续篇章！',
+        text: '解开了第四节车厢隐藏线索，真相破晓结局非常浪漫，期待后续篇章！',
         likes: 87,
       },
     ],
@@ -267,33 +259,29 @@ export const DEMOS = [
   {
     id: '05-sim-tycoon',
     key: '5',
-    title: '微醺天台 3D · 露台庄园',
-    shortTitle: '微醺天台 3D',
+    title: '微醺天台',
+    shortTitle: '微醺天台',
     developer: 'Skyline 沙盘社',
     categoryId: 'tycoon',
     categoryLabel: '模拟经营',
-    genre: '3D 建造 · 昼夜',
-    tags: ['6×6 沙盘', '昼夜光影', '好友互访', '云存档'],
+    vibes: ['relax', 'strategy'],
+    genre: '露台建造',
+    tags: ['自由建造', '昼夜光影', '好友互访', '自动存档'],
     cover: coverTycoon,
     icon: coverTycoon,
     screenshots: [
-      { url: coverTycoon, caption: '都市天际线之上的 6×6 建筑级 3D 露台沙盘' },
-      { url: coverMerge, caption: '升级酒吧、卡座与霓虹喷泉提升人气' },
-      { url: coverParty, caption: '一键切换午夜霓虹 / 日落黄昏光影' },
+      { url: coverTycoon, caption: '都市天际线之上的立体露台庄园' },
+      { url: coverMerge, caption: '升级吧台、卡座与霓虹喷泉提升人气' },
+      { url: coverParty, caption: '一键切换午夜霓虹与日落黄昏' },
     ],
     baseRating: 9.0,
     ratingDist: [64, 22, 8, 4, 2],
     playCountBase: 87300,
     scoreUnit: '繁荣度',
-    engine: 'Three.js PBR + 昼夜光影',
-    engineTag: 'Three.js PBR',
-    bundleSize: '~560 KB',
-    coldStart: '<300ms',
     preferredViewport: 'desktop',
-    shareHook: '互访好友天台 / 团队共建',
-    editorialQuote: '把卡座摆在主舞台旁边就能触发 35% 联动加成，切换日落黄昏那一刻整座天台的氛围感直接拉满。',
-    desc: '6×6 建筑级 3D 露台沙盘、吊灯与玻璃护栏、3D 宾客漫游与好友天台互访点赞。自由布局吧台、卡座、喷泉、舞台，打造你的都市微醺地标。',
-    devNote: '通过区分 pointerdown 与 pointermove 距离解决旋转视角与点击摆放误触问题，支持随时互访好友高配天台并领取团队共建礼包。',
+    editorialQuote: '把卡座摆在主舞台旁边就能触发联动加成，切换日落黄昏那一刻整座天台的氛围感直接拉满。',
+    desc: '在城市天际线之上亲手打造你的微醺露台庄园。自由布置吧台、卡座、喷泉与舞台，观察往来宾客，随时切换日落黄昏或午夜霓虹，还可以拜访好友的豪华天台并点赞领礼包。',
+    devNote: '为了让摆放更直观，我们加入了设施邻接舞台的收益加成，轻轻拖拽就能找到最赚钱又好看的布局。',
     href: './demos/05-sim-tycoon/index.html',
     seedReviews: [
       {
@@ -303,7 +291,7 @@ export const DEMOS = [
         rating: 5,
         playMinutes: 73,
         date: '2026-12-18',
-        text: '黄昏模式太美了！小人在露台上端着发光酒杯走来走去很有生活气息，希望以后能扩建到 8×8。',
+        text: '黄昏模式太美了！小人在露台上端着发光酒杯走来走去很有生活气息，希望以后能扩建更大场地。',
         likes: 112,
       },
       {
@@ -313,7 +301,7 @@ export const DEMOS = [
         rating: 4,
         playMinutes: 27,
         date: '2026-12-20',
-        text: '邻接舞台加成这个小机制不错，去参观好友 3 级满配天台一眼就学到怎么摆最赚钱。',
+        text: '邻接舞台加成这个小机制不错，去参观好友满配天台一眼就学到怎么摆最赚钱。',
         likes: 49,
       },
     ],
@@ -327,33 +315,29 @@ export const DEMOS = [
   {
     id: '06-party-quiz',
     key: '6',
-    title: '微醺派对 3D · 演播厅',
-    shortTitle: '微醺派对 3D',
+    title: '微醺派对',
+    shortTitle: '微醺派对',
     developer: 'Studio404 派对组',
     categoryId: 'party',
     categoryLabel: '派对竞技',
-    genre: '答题抢答 · 转盘',
-    tags: ['3D 演播厅', '物理转盘', '多标签同房', '多人开黑'],
+    vibes: ['social'],
+    genre: '答题转盘',
+    tags: ['多人互动', '聚会破冰', '限时抢答', '惩罚转盘'],
     cover: coverParty,
     icon: coverParty,
     screenshots: [
-      { url: coverParty, caption: '4 座发光抢答席位与 3D 聚光灯演播厅' },
-      { url: coverTycoon, caption: '多题库混合竞技：都市冷知识 / 职场 / 情感' },
-      { url: lunaIdol, caption: '物理阻尼 3D 惩罚大转盘与拨片音效' },
+      { url: coverParty, caption: '聚光灯演播厅与 4 座抢答席位' },
+      { url: coverTycoon, caption: '都市冷知识、职场与情感多题库' },
+      { url: lunaIdol, caption: '惩罚大转盘与清脆拨片音效' },
     ],
     baseRating: 8.8,
     ratingDist: [58, 25, 11, 4, 2],
     playCountBase: 76400,
     scoreUnit: '分',
-    engine: 'Three.js 演播厅 + 3D 转盘',
-    engineTag: 'Three.js Studio',
-    bundleSize: '~530 KB',
-    coldStart: '<280ms',
     preferredViewport: 'desktop',
-    shareHook: '开房拉人 / 3D 惩罚转盘',
-    editorialQuote: '把好友聚会的破冰抢答与物理惩罚大转盘搬进 3D 演播厅，拨片咔哒声配合连击特效，开黑气氛瞬间到位。',
-    desc: '3D 灯光演播厅、4 座发光抢答席位、物理阻尼 3D 惩罚大转盘与多标签同房同步（BroadcastChannel）。支持键盘 1–4 极速抢答，聚会破冰神器。',
-    devNote: '转盘停顿采用 GSAP power4.out 阻尼曲线 + 几何最高点 Y 轴精准判定扇区，保证指针所指与弹窗结果 100% 一致，无视觉误差。',
+    editorialQuote: '把好友聚会的破冰抢答与惩罚大转盘搬进演播厅，拨片咔哒声配上连击特效，气氛瞬间到位。',
+    desc: '邀请好友加入同一房间来场 5 轮极速竞答！涵盖都市冷知识、职场吐槽与情感默契等趣味题库，赛后由垫底玩家转动大转盘接受惊喜惩罚，是聚会破冰的好搭档。',
+    devNote: '我们把转盘的拨片咔哒声和减速手感调得格外真实，每次停下来的那一秒都能让全场屏住呼吸。',
     href: './demos/06-party-quiz/index.html',
     seedReviews: [
       {
@@ -363,7 +347,7 @@ export const DEMOS = [
         rating: 5,
         playMinutes: 41,
         date: '2026-12-16',
-        text: '周五团建投屏玩了一晚上，3D 转盘停下来那一刻全办公室都在欢呼，题目吐槽也很接地气！',
+        text: '周五团建投屏玩了一晚上，转盘停下来那一刻全办公室都在欢呼，题目吐槽也很接地气！',
         likes: 88,
       },
       {
@@ -386,41 +370,6 @@ export const DEMOS = [
   },
 ];
 
-export const TECH_BENCHMARKS = [
-  {
-    stack: 'Three.js PBR + Matter.js',
-    genre: '消除、合成（3D 水晶物理碰撞）',
-    bundle: '~610 KB',
-    perf: '<300ms · 60 FPS 满帧',
-    verdict: '首选 · 质感与物理兼得',
-    level: 'ok',
-  },
-  {
-    stack: 'Three.js PBR + Bloom + GSAP',
-    genre: '放置养成 / 卡牌对战 / 经营 / 派对',
-    bundle: '~540 KB',
-    perf: '<280ms · ACES 光影泛光',
-    verdict: '首选 · 轻量精品 3D',
-    level: 'ok',
-  },
-  {
-    stack: '原生 WebGL2 GLSL Shader',
-    genre: '互动剧情（雨夜散景实时渲染）',
-    bundle: '<40 KB',
-    perf: '<120ms · GPU 零卡顿',
-    verdict: '首选 · 秒开剧场体验',
-    level: 'ok',
-  },
-  {
-    stack: 'Unity WebGL（横向对比）',
-    genre: '重度跨端 3D 工程复用',
-    bundle: '15–45 MB',
-    perf: '4–12s 加载 · 移动端高耗电',
-    verdict: '慎选 · 不利 H5 裂变',
-    level: 'warn',
-  },
-];
-
 export function getDemoById(id) {
   return DEMOS.find((d) => d.id === id) || null;
 }
@@ -428,4 +377,27 @@ export function getDemoById(id) {
 export function formatPlays(num) {
   if (num >= 10000) return `${(num / 10000).toFixed(1)}万`;
   return String(num);
+}
+
+export function formatSaveSummary(demoId, data) {
+  if (!data || typeof data !== 'object') return '已有游玩记录';
+  switch (demoId) {
+    case '01-match-merge':
+      return `最高得分 ${Number(data.bestScore || 0).toLocaleString()} 分`;
+    case '02-idle-raising': {
+      const stages = ['练习室', '霓虹首秀', '闪耀Live', '星穹巡演'];
+      const stageName = stages[data.tier] || `第 ${(data.tier || 0) + 1} 阶段`;
+      return `魅力 ${Number(data.charm || 0).toLocaleString()} · ${stageName}`;
+    }
+    case '04-interactive-story': {
+      const endCount = Array.isArray(data.endings) ? data.endings.length : 0;
+      return `已解锁 ${endCount} / 4 个结局`;
+    }
+    case '05-sim-tycoon': {
+      const count = Array.isArray(data.layout) ? data.layout.length : 0;
+      return `资金 $${Number(data.cash || 0).toLocaleString()} · ${count} 座设施`;
+    }
+    default:
+      return '进度已自动保存';
+  }
 }

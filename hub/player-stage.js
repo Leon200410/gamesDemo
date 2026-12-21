@@ -2,13 +2,6 @@ import { DEMOS, getDemoById } from './data.js';
 import { store } from './store.js';
 
 const PROTOCOL_FLAG = '__tap4399';
-const MAX_LOGS = 80;
-
-function formatTimer(totalSec) {
-  const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
-  const s = String(totalSec % 60).padStart(2, '0');
-  return `${m}:${s}`;
-}
 
 function escapeHtml(str) {
   return String(str)
@@ -16,16 +9,6 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-function summarizePayload(payload) {
-  if (!payload || typeof payload !== 'object') return String(payload ?? '');
-  try {
-    const raw = JSON.stringify(payload);
-    return raw.length > 90 ? `${raw.slice(0, 88)}…` : raw;
-  } catch {
-    return '[object]';
-  }
 }
 
 export class PlayerStage {
@@ -44,10 +27,8 @@ export class PlayerStage {
     this.pendingBoost = null;
 
     this.viewportMode = 'desktop';
-    this.drawerOpen = window.innerWidth >= 1180;
+    this.drawerOpen = false;
     this.activeTab = 'rank';
-    this.logs = [];
-    this.metrics = { fps: 0, frameMs: 0, engineLabel: '--' };
 
     this._renderShell();
     this._bindEvents();
@@ -58,77 +39,61 @@ export class PlayerStage {
     this.rootEl.innerHTML = `
       <div class="ps-topbar">
         <div class="ps-left">
-          <button type="button" class="ps-btn ps-back-btn" id="ps-btn-exit" title="返回大厅">
+          <button type="button" class="ps-btn" id="ps-btn-exit" title="返回">
             <span>←</span><span class="ps-label-hide-sm">返回</span>
           </button>
           <img id="ps-icon" class="ps-game-icon" src="" alt="" />
-          <div class="ps-title-wrap">
-            <div class="ps-title-row">
-              <strong id="ps-title">加载中...</strong>
-              <span class="ps-sandbox-badge" title="运行在受控 iframe 沙盒，隔离样式与内存">沙盒隔离</span>
-            </div>
-            <span id="ps-engine-sub" class="ps-sub">h5api v1.0 · postMessage 桥接</span>
-          </div>
-        </div>
-
-        <div class="ps-center">
-          <div class="ps-metric-pill" id="ps-fps-pill">
-            <span class="ps-dot"></span>
-            <span id="ps-fps-text">-- FPS</span>
-          </div>
-          <div class="ps-metric-pill mono">⏱ <span id="ps-timer">00:00</span></div>
+          <strong id="ps-title" class="ps-game-title">加载中</strong>
         </div>
 
         <div class="ps-right">
           <div class="ps-seg">
-            <button type="button" class="ps-seg-btn active" data-vp="desktop" title="PC 宽屏">宽屏</button>
-            <button type="button" class="ps-seg-btn" data-vp="portrait" title="手机竖屏 9:16 模拟">竖屏</button>
+            <button type="button" class="ps-seg-btn active" data-vp="desktop">横屏</button>
+            <button type="button" class="ps-seg-btn" data-vp="portrait">竖屏</button>
           </div>
-          <button type="button" class="ps-btn icon-only" id="ps-btn-mute" title="同步静音开关">🔊</button>
-          <button type="button" class="ps-btn icon-only" id="ps-btn-reload" title="热重启沙盒">↻</button>
-          <button type="button" class="ps-btn icon-only" id="ps-btn-fullscreen" title="全屏游玩">⛶</button>
-          <button type="button" class="ps-btn ps-drawer-toggle" id="ps-btn-drawer">
-            <span class="ps-label-hide-sm">平台栏</span>
+          <button type="button" class="ps-btn icon-only" id="ps-btn-mute" title="静音">🔊</button>
+          <button type="button" class="ps-btn icon-only" id="ps-btn-reload" title="重新加载">↻</button>
+          <button type="button" class="ps-btn icon-only" id="ps-btn-fullscreen" title="全屏">⛶</button>
+          <button type="button" class="ps-btn" id="ps-btn-drawer">
+            <span class="ps-label-hide-sm">榜单</span>
           </button>
         </div>
       </div>
 
       <div class="ps-body">
-        <div class="ps-viewport-area" id="ps-viewport-area">
+        <div class="ps-viewport-area">
           <div class="ps-frame-shell" id="ps-frame-shell">
             <div class="ps-phone-notch" aria-hidden="true"><span></span></div>
             <div class="ps-iframe-host" id="ps-iframe-host"></div>
 
             <div class="ps-loading" id="ps-loading">
               <img id="ps-load-icon" class="ps-load-icon" src="" alt="" />
-              <div id="ps-load-title" class="ps-load-title">正在初始化沙盒...</div>
-              <div class="ps-load-sub">正在加载 WebGL 3D 场景与 4399 h5api 通信桥</div>
+              <div id="ps-load-title" class="ps-load-title">正在进入游戏...</div>
               <div class="ps-progress"><div class="ps-progress-bar"></div></div>
             </div>
 
             <div class="ps-boost-overlay hidden" id="ps-boost-overlay" role="dialog" aria-modal="true">
               <div class="ps-boost-card">
-                <div class="ps-boost-badge">4399 平台激励助力 · 沙盒模拟</div>
-                <h3 id="ps-boost-reason">好友助力加速</h3>
-                <div class="ps-boost-reward" id="ps-boost-reward">奖励：助力道具 ×1</div>
+                <div class="ps-boost-badge">好友助力</div>
+                <h3 id="ps-boost-reason">正在为你准备助力</h3>
+                <div class="ps-boost-reward" id="ps-boost-reward">助力奖励 ×1</div>
                 <div class="ps-boost-countdown">
                   <div class="ps-boost-ring"><span id="ps-boost-sec">3</span>s</div>
-                  <p>倒计时结束后自动通过 <code>postMessage</code> 回调发放奖励</p>
+                  <p>助力准备中，完成后自动发放</p>
                 </div>
                 <div class="ps-boost-actions">
                   <button type="button" class="tp-btn ghost" id="ps-boost-cancel">取消</button>
-                  <button type="button" class="tp-btn primary" id="ps-boost-skip">立即完成发奖</button>
+                  <button type="button" class="tp-btn primary" id="ps-boost-skip">跳过等待</button>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <aside class="ps-drawer" id="ps-drawer">
+        <aside class="ps-drawer collapsed" id="ps-drawer">
           <div class="ps-tabs">
-            <button type="button" class="ps-tab active" data-tab="rank">榜单与存档</button>
-            <button type="button" class="ps-tab" data-tab="sdk">h5api 监控</button>
-            <button type="button" class="ps-tab" data-tab="switch">切游戏</button>
+            <button type="button" class="ps-tab active" data-tab="rank">排行榜</button>
+            <button type="button" class="ps-tab" data-tab="switch">更多游戏</button>
           </div>
           <div class="ps-tab-content" id="ps-tab-content"></div>
         </aside>
@@ -137,10 +102,6 @@ export class PlayerStage {
 
     this.elIcon = this.rootEl.querySelector('#ps-icon');
     this.elTitle = this.rootEl.querySelector('#ps-title');
-    this.elEngineSub = this.rootEl.querySelector('#ps-engine-sub');
-    this.elFpsPill = this.rootEl.querySelector('#ps-fps-pill');
-    this.elFpsText = this.rootEl.querySelector('#ps-fps-text');
-    this.elTimer = this.rootEl.querySelector('#ps-timer');
     this.elMuteBtn = this.rootEl.querySelector('#ps-btn-mute');
     this.elDrawerBtn = this.rootEl.querySelector('#ps-btn-drawer');
     this.elDrawer = this.rootEl.querySelector('#ps-drawer');
@@ -170,12 +131,12 @@ export class PlayerStage {
       store.setMuted(next);
       this._syncMuteUI();
       this._postToGame('host:setMute', { muted: next });
-      this.showToast(next ? '已向沙盒游戏同步静音' : '已恢复沙盒游戏音效');
+      this.showToast(next ? '已静音' : '已开启音效');
     });
 
     this.rootEl.querySelector('#ps-btn-reload').addEventListener('click', () => {
       if (!this.currentDemo) return;
-      this.showToast('正在销毁旧 WebGL 上下文并热重启沙盒...');
+      this.showToast('已重新加载');
       this._mountIframe(this.currentDemo);
     });
 
@@ -187,7 +148,7 @@ export class PlayerStage {
           await this.rootEl.requestFullscreen();
         }
       } catch {
-        this.showToast('当前环境不支持全屏 API');
+        this.showToast('当前环境不支持全屏');
       }
     });
 
@@ -218,28 +179,13 @@ export class PlayerStage {
       const switchBtn = e.target.closest('[data-switch-id]');
       if (switchBtn && this.onSwitchGame) {
         this.onSwitchGame(switchBtn.dataset.switchId);
-        return;
-      }
-      if (e.target.closest('#ps-sdk-ping')) {
-        this._postToGame('host:ping', { nonce: Math.random().toString(36).slice(2, 6) });
-        return;
-      }
-      if (e.target.closest('#ps-sdk-clear')) {
-        this.logs = [];
-        this._renderDrawerContent();
-        return;
-      }
-      if (e.target.closest('#ps-cloud-clear') && this.currentDemo) {
-        store.clearCloud(this.currentDemo.id);
-        this.showToast('已清除当前游戏的云存档记录');
-        this._renderDrawerContent();
       }
     });
   }
 
   _syncMuteUI() {
     this.elMuteBtn.textContent = store.state.muted ? '🔇' : '🔊';
-    this.elMuteBtn.title = store.state.muted ? '点击取消静音' : '点击静音';
+    this.elMuteBtn.title = store.state.muted ? '开启音效' : '静音';
   }
 
   _syncDrawerUI() {
@@ -263,17 +209,11 @@ export class PlayerStage {
     this._cleanupSessionDuration();
     this.currentDemo = demo;
     this.sessionSeconds = 0;
-    this.logs = [];
-    this.metrics = { fps: 0, frameMs: 0, engineLabel: demo.engineTag };
 
     this.elIcon.src = demo.icon;
     this.elTitle.textContent = demo.title;
-    this.elEngineSub.textContent = `${demo.engineTag} · h5api v1.0`;
     this.elLoadIcon.src = demo.icon;
-    this.elLoadTitle.textContent = demo.title;
-    this.elTimer.textContent = '00:00';
-    this.elFpsText.textContent = '启动中';
-    this.elFpsPill.classList.remove('ok', 'warn', 'bad');
+    this.elLoadTitle.textContent = `正在进入《${demo.title}》`;
 
     this.setViewportMode(demo.preferredViewport === 'portrait' ? 'portrait' : 'desktop');
     this._syncMuteUI();
@@ -309,7 +249,6 @@ export class PlayerStage {
     if (this.timerId) clearInterval(this.timerId);
     this.timerId = setInterval(() => {
       this.sessionSeconds += 1;
-      this.elTimer.textContent = formatTimer(this.sessionSeconds);
       if (this.currentDemo && this.sessionSeconds % 15 === 0) {
         store.addPlayDuration(this.currentDemo.id, 15);
       }
@@ -361,10 +300,9 @@ export class PlayerStage {
     iframe.src = `${demo.href}?embedded=1&t=${Date.now()}`;
 
     iframe.addEventListener('load', () => {
-      this._pushLog('HOST', 'iframe:load', { src: demo.href });
       this.loadingTimerId = setTimeout(() => {
         this._hideLoading();
-      }, 320);
+      }, 280);
     });
 
     this.iframe = iframe;
@@ -377,7 +315,7 @@ export class PlayerStage {
       if (this.elLoading.classList.contains('fade-out')) {
         this.elLoading.classList.add('hidden');
       }
-    }, 260);
+    }, 240);
   }
 
   _postToGame(type, payload = {}, reqId = null) {
@@ -398,41 +336,16 @@ export class PlayerStage {
         : '*';
     try {
       this.iframe.contentWindow.postMessage(msg, targetOrigin);
-      this._pushLog('HOST', type, payload);
       return true;
     } catch {
       return false;
     }
   }
 
-  _pushLog(dir, type, payload) {
-    if (type === 'sdk:metrics') {
-      const last = this.logs[0];
-      if (last && last.type === 'sdk:metrics') {
-        last.payload = payload;
-        last.ts = Date.now();
-        last.count = (last.count || 1) + 1;
-        if (this.drawerOpen && this.activeTab === 'sdk') this._renderDrawerContent();
-        return;
-      }
-    }
-    this.logs.unshift({
-      dir,
-      type,
-      payload,
-      ts: Date.now(),
-      count: 1,
-    });
-    if (this.logs.length > MAX_LOGS) this.logs.length = MAX_LOGS;
-    if (this.drawerOpen && this.activeTab === 'sdk') this._renderDrawerContent();
-  }
-
   _handleMessage(ev) {
     if (!this.currentDemo || !this.iframe || ev.source !== this.iframe.contentWindow) return;
     const msg = ev.data;
     if (!msg || msg[PROTOCOL_FLAG] !== true || msg.direction !== 'GAME_TO_HOST') return;
-
-    this._pushLog('GAME', msg.type, msg.payload);
 
     switch (msg.type) {
       case 'sdk:ready': {
@@ -444,16 +357,6 @@ export class PlayerStage {
         });
         break;
       }
-      case 'sdk:metrics': {
-        const { fps, frameMs, engineLabel } = msg.payload || {};
-        this.metrics = { fps: fps || 0, frameMs: frameMs || 0, engineLabel: engineLabel || this.currentDemo.engineTag };
-        this.elFpsText.textContent = `${this.metrics.fps} FPS · ${this.metrics.frameMs}ms`;
-        this.elFpsPill.classList.remove('ok', 'warn', 'bad');
-        this.elFpsPill.classList.add(
-          this.metrics.fps >= 50 ? 'ok' : this.metrics.fps >= 30 ? 'warn' : 'bad',
-        );
-        break;
-      }
       case 'sdk:submitScore': {
         const { score, meta } = msg.payload || {};
         store.recordScore(this.currentDemo.id, score, meta);
@@ -463,7 +366,6 @@ export class PlayerStage {
       case 'sdk:saveCloud': {
         if (msg.payload?.data !== undefined) {
           store.saveCloud(this.currentDemo.id, msg.payload.data);
-          if (this.drawerOpen && this.activeTab === 'rank') this._renderDrawerContent();
         }
         break;
       }
@@ -480,22 +382,16 @@ export class PlayerStage {
         break;
       }
       case 'sdk:share': {
-        this.showToast(`平台已捕获分享卡片：${msg.payload?.title || this.currentDemo.shortTitle}`);
+        this.showToast('已复制分享链接');
         break;
       }
       case 'sdk:event': {
         const evtName = msg.payload?.eventName;
         if (evtName === 'ending_unlocked') {
-          this.showToast(`恭喜解锁新结局：${msg.payload?.detail?.title || ''}`);
-        } else if (evtName === 'boss_defeated') {
-          this.showToast(`击败 Boss！战力分 ${msg.payload?.detail?.score || ''}`);
+          this.showToast(`已解锁结局：${msg.payload?.detail?.title || ''}`);
         } else if (evtName === 'tier_up') {
-          this.showToast(`舞台突破：${msg.payload?.detail?.tier || ''}`);
+          this.showToast(`舞台进阶：${msg.payload?.detail?.tier || ''}`);
         }
-        break;
-      }
-      case 'sdk:pong': {
-        this.showToast(`h5api Ping 握手成功 (${msg.payload?.nonce || 'ok'})`);
         break;
       }
       default:
@@ -509,8 +405,8 @@ export class PlayerStage {
     }
     let left = 3;
     this.pendingBoost = { reqId };
-    this.elBoostReason.textContent = reason || '好友助力加速奖励';
-    this.elBoostReward.textContent = `奖励：${rewardLabel || '助力道具 ×1'}`;
+    this.elBoostReason.textContent = reason || '好友助力';
+    this.elBoostReward.textContent = `获得：${rewardLabel || '助力奖励'}`;
     this.elBoostSec.textContent = String(left);
     this.elBoostOverlay.classList.remove('hidden');
 
@@ -542,15 +438,10 @@ export class PlayerStage {
 
     if (this.activeTab === 'rank') {
       const rows = store.getMergedLeaderboard(this.currentDemo);
-      const cloudRec = store.getCloudRecord(this.currentDemo.id);
-      const cloudJson = cloudRec
-        ? escapeHtml(JSON.stringify(cloudRec.data, null, 2))
-        : '';
-
       this.elTabContent.innerHTML = `
         <div class="ps-panel-block">
           <div class="ps-panel-head">
-            <h4>🏆 实时排行榜</h4>
+            <h4>排行榜</h4>
             <span>${this.currentDemo.scoreUnit}</span>
           </div>
           <div class="ps-rank-list">
@@ -571,69 +462,12 @@ export class PlayerStage {
               .join('')}
           </div>
         </div>
-
-        <div class="ps-panel-block">
-          <div class="ps-panel-head">
-            <h4>☁️ 4399 云存档快照</h4>
-            ${
-              cloudRec
-                ? `<button type="button" class="ps-link-btn" id="ps-cloud-clear">清除</button>`
-                : ''
-            }
-          </div>
-          ${
-            cloudRec
-              ? `<div class="ps-cloud-meta">最近同步：${new Date(cloudRec.savedAt).toLocaleTimeString()}</div>
-                 <pre class="ps-code-box">${cloudJson}</pre>`
-              : `<div class="ps-empty-tip">游玩触发进度保存或结算后，<code>h5api.saveCloudData()</code> 会自动同步至此。</div>`
-          }
-        </div>
       `;
       return;
     }
 
-    if (this.activeTab === 'sdk') {
-      this.elTabContent.innerHTML = `
-        <div class="ps-panel-block">
-          <div class="ps-panel-head">
-            <h4>🔌 双向 postMessage 日志</h4>
-            <div class="ps-mini-actions">
-              <button type="button" class="ps-link-btn" id="ps-sdk-ping">Ping</button>
-              <button type="button" class="ps-link-btn" id="ps-sdk-clear">清空</button>
-            </div>
-          </div>
-          <div class="ps-log-list">
-            ${
-              this.logs.length
-                ? this.logs
-                    .map(
-                      (log) => `
-                  <div class="ps-log-row ${log.dir === 'HOST' ? 'dir-host' : 'dir-game'}">
-                    <div class="ps-log-top">
-                      <span class="ps-log-dir">${log.dir === 'HOST' ? 'HOST → GAME' : 'GAME → HOST'}</span>
-                      <span class="ps-log-type mono">${escapeHtml(log.type)}${log.count > 1 ? ` ×${log.count}` : ''}</span>
-                      <span class="ps-log-time">${new Date(log.ts).toLocaleTimeString()}</span>
-                    </div>
-                    <div class="ps-log-body mono">${escapeHtml(summarizePayload(log.payload))}</div>
-                  </div>
-                `,
-                    )
-                    .join('')
-                : `<div class="ps-empty-tip">等待沙盒 iframe 发送 SDK 报文...</div>`
-            }
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    // switch tab
     this.elTabContent.innerHTML = `
       <div class="ps-panel-block">
-        <div class="ps-panel-head">
-          <h4>⚡ 快捷切换游戏</h4>
-          <span>无需退回大厅</span>
-        </div>
         <div class="ps-switch-list">
           ${DEMOS.map(
             (d) => `
@@ -641,9 +475,9 @@ export class PlayerStage {
               <img src="${d.icon}" alt="${d.shortTitle}" />
               <div class="ps-switch-info">
                 <strong>${d.shortTitle}</strong>
-                <span>${d.categoryLabel} · ${d.coldStart}</span>
+                <span>${d.categoryLabel}</span>
               </div>
-              <span class="ps-switch-tag">${d.id === this.currentDemo.id ? '游玩中' : '秒切'}</span>
+              <span class="ps-switch-tag">${d.id === this.currentDemo.id ? '当前' : '切换'}</span>
             </button>
           `,
           ).join('')}
