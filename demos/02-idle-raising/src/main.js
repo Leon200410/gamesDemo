@@ -9,6 +9,7 @@ import {
 } from '../../../shared/textures.js';
 import { mountPerfHud } from '../../../shared/perf-hud.js';
 import { sound } from '../../../shared/sound.js';
+import { h5api } from '../../../shared/platform-sdk.js';
 import lunaIdolUrl from '../../../shared/art/luna-idol.jpg';
 
 mountPerfHud({ engineLabel: 'Three.js PBR + Bloom' });
@@ -52,14 +53,27 @@ function loadState() {
 
 let state = loadState();
 let lastSaveAt = performance.now();
+let lastCloudSyncAt = 0;
 let pendingOfflineReward = 0;
 
-function saveState() {
+function syncCloudProgress(force = false) {
+  const now = performance.now();
+  if (!force && now - lastCloudSyncAt < 6000) return;
+  lastCloudSyncAt = now;
+  const charmVal = Math.floor(state.charm);
+  const tierName = STAGE_TIERS[state.tier]?.name || `阶段 ${state.tier + 1}`;
+  const rateVal = Number(getBaseRate().toFixed(1));
+  h5api.saveCloudData({ charm: charmVal, tier: state.tier, rate: rateVal }, { force });
+  h5api.submitScore(charmVal, { tier: tierName, rate: rateVal, unit: '魅力' });
+}
+
+function saveState(forceCloud = false) {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   } catch {
     // ignore
   }
+  syncCloudProgress(forceCloud);
 }
 
 function getBaseRate() {
@@ -499,7 +513,8 @@ breakthroughBtn.addEventListener('click', () => {
   state.tier += 1;
   rebuildStageProps();
   sound.playWin();
-  saveState();
+  saveState(true);
+  h5api.reportEvent('tier_up', { tier: STAGE_TIERS[state.tier].name });
   updateUI();
   showToast(`突破成功！露娜已登台「${STAGE_TIERS[state.tier].name}」`);
 });
@@ -511,11 +526,19 @@ document.getElementById('btn-offline').addEventListener('click', () => {
   sound.playClick();
 });
 
-document.getElementById('btn-claim-offline').addEventListener('click', () => {
+document.getElementById('btn-claim-offline').addEventListener('click', async () => {
+  const boostRes = await h5api.showRewardedBoost({
+    reason: '双倍领取 8 小时离线魅力收益',
+    rewardLabel: '2× 离线收益',
+  });
+  if (!boostRes?.granted) {
+    showToast('已取消双倍助力');
+    return;
+  }
   state.charm += pendingOfflineReward * 2;
   offlineModal.classList.add('hidden');
   sound.playWin();
-  saveState();
+  saveState(true);
   updateUI();
   showToast(`已双倍领取离线收益 +${formatNum(pendingOfflineReward * 2)} 魅力！`);
 });
@@ -555,6 +578,7 @@ document.getElementById('btn-copy-invite').addEventListener('click', async () =>
   }
   shareModal.classList.add('hidden');
   sound.playCoin();
+  h5api.share({ title: '星穹艺廊 3D · 歌姬舞台', desc: posterTierEl.textContent, url });
   showToast('养成进度与互赠链接已复制！');
 });
 

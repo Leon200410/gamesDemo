@@ -1,5 +1,6 @@
 import { mountPerfHud } from '../../../shared/perf-hud.js';
 import { sound } from '../../../shared/sound.js';
+import { h5api } from '../../../shared/platform-sdk.js';
 import { createMoodRenderer } from './shader.js';
 import { STORY_NODES, renderPortraitSVG } from './story.js';
 
@@ -115,6 +116,20 @@ function enterNode(nodeId) {
     sound.playWin();
   }
   saveMeta();
+  if (node.isEnding) {
+    const exploreScore = meta.endings.length * 250 + state.sanity + state.affection;
+    h5api.saveCloudData(meta, { force: true });
+    h5api.submitScore(exploreScore, {
+      endings: `${meta.endings.length}/4`,
+      ending: node.endingTitle,
+      unit: '探索分',
+    });
+    h5api.reportEvent('ending_unlocked', {
+      endingId: nodeId,
+      title: node.endingTitle,
+      total: meta.endings.length,
+    });
+  }
 
   bgRenderer.setMood(node.mood || 'calm');
   portraitWrap.innerHTML = renderPortraitSVG(node.speakerId, node.expression);
@@ -250,7 +265,15 @@ dialogueBox.addEventListener('click', () => {
   }
 });
 
-boostClueBtn.addEventListener('click', () => {
+boostClueBtn.addEventListener('click', async () => {
+  const boostRes = await h5api.showRewardedBoost({
+    reason: '好友助力解锁「第四节车厢」隐藏线索',
+    rewardLabel: '隐藏线索钥匙',
+  });
+  if (!boostRes?.granted) {
+    showToast('已取消助力解锁');
+    return;
+  }
   state.hasClue = true;
   updateStatsUI();
   sound.playCoin();
@@ -311,6 +334,11 @@ document.getElementById('btn-copy-ending').addEventListener('click', async () =>
     // ignore
   }
   sound.playCoin();
+  h5api.share({
+    title: '午夜列车 404 · 剧场版',
+    desc: `解锁结局「${postcardTitleEl.textContent}」`,
+    url,
+  });
   showToast('结局明信片分享链接已复制！');
 });
 

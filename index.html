@@ -1,92 +1,207 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Web 3D 小游戏精品展示大厅 · Afterhours Lab</title>
+    <title>TapPlay 3D · 精品 H5 小游戏发现平台</title>
     <link rel="stylesheet" href="./hub/style.css" />
   </head>
   <body>
-    <div id="hub-bg"></div>
-
-    <div class="launcher-shell">
-      <header class="launcher-header">
-        <div class="brand-left">
-          <div class="eyebrow">AFTERHOURS 3D WEB STUDIO · FEASIBILITY SHOWCASE</div>
-          <h1>Web 端 3D 精品小游戏矩阵</h1>
-          <p class="subtitle">
-            全屏 WebGL 3D 实时渲染 + PBR 材质光影 + 选择性辉光 + 原生分享闭环。按 <kbd>1</kbd>–<kbd>6</kbd> 或点击封面立即试玩。
-          </p>
+    <div class="app-shell">
+      <!-- Top Fixed Navbar (TapTap Style) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <a href="#/discover" class="brand" aria-label="TapPlay 3D 首页">
+            <span class="brand-mark">T</span>
+            <span class="brand-name">TapPlay <em>3D</em></span>
+          </a>
         </div>
 
-        <div class="header-right">
-          <div class="cap-strip">
-            <div class="cap-pill"><span>WebGL 2.0</span><strong id="cap-webgl2">检测中</strong></div>
-            <div class="cap-pill"><span>Canvas 2D</span><strong id="cap-canvas2d">检测中</strong></div>
-            <div class="cap-pill"><span>Web Audio</span><strong id="cap-audio">检测中</strong></div>
-            <div class="cap-pill"><span>实时帧率</span><strong id="cap-fps" class="mono">-- FPS</strong></div>
+        <div class="topbar-search">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="global-search"
+              type="search"
+              autocomplete="off"
+              placeholder="搜索 3D 小游戏、品类、标签或引擎（按 / 聚焦）"
+            />
+            <button id="search-clear" class="search-clear hidden" type="button" aria-label="清除搜索">✕</button>
           </div>
-          <button id="btn-open-bench" class="bench-btn">📊 查看 Web 端技术路线评估表</button>
+          <div id="search-dropdown" class="search-dropdown hidden" role="listbox"></div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-open-arch" class="tp-btn subtle" type="button" title="查看 4399 沙盒技术架构与引擎实测对比">
+            <span class="btn-emoji">⚙</span>
+            <span class="hide-sm">4399 架构</span>
+          </button>
+          <button id="btn-theme-toggle" class="tp-icon-btn" type="button" aria-label="切换亮暗主题" title="切换亮色/深色模式">
+            🌙
+          </button>
+          <button id="btn-profile" class="profile-pill" type="button" title="编辑玩家资料">
+            <span id="nav-user-avatar" class="profile-avatar">🎮</span>
+            <span id="nav-user-name" class="hide-sm">Tap游客</span>
+          </button>
         </div>
       </header>
 
-      <main>
-        <section id="demo-grid" class="game-grid" aria-label="3D 小游戏展示列表"></section>
-      </main>
+      <!-- Main App Body: Sidebar + Dynamic Route Content -->
+      <div class="app-body">
+        <aside class="sidebar" aria-label="主导航">
+          <nav class="side-nav">
+            <a class="side-link" data-nav="discover" href="#/discover">
+              <span class="side-icon">◈</span><span>发现</span>
+            </a>
+            <a class="side-link" data-nav="charts" href="#/charts">
+              <span class="side-icon">▲</span><span>排行榜</span>
+            </a>
+            <a class="side-link" data-nav="categories" href="#/categories">
+              <span class="side-icon">▦</span><span>分类库</span>
+            </a>
+            <a class="side-link" data-nav="library" href="#/library">
+              <span class="side-icon">★</span><span>我的游戏</span>
+            </a>
+          </nav>
+
+          <div class="side-section">
+            <div class="side-section-title">最近游玩</div>
+            <div id="side-recent-list" class="side-recent-list"></div>
+          </div>
+
+          <div class="side-footer">
+            <div class="status-row">
+              <span>WebGL 2.0</span>
+              <strong id="side-webgl-status">检测中</strong>
+            </div>
+            <div class="status-row">
+              <span>h5api 桥接</span>
+              <strong class="ok">v1.0 就绪</strong>
+            </div>
+          </div>
+        </aside>
+
+        <main id="view-root" class="view-root" tabindex="-1"></main>
+      </div>
+
+      <!-- Mobile Bottom Navigation -->
+      <nav class="mobile-nav" aria-label="移动端主导航">
+        <a class="mob-link" data-nav="discover" href="#/discover"><span>◈</span><small>发现</small></a>
+        <a class="mob-link" data-nav="charts" href="#/charts"><span>▲</span><small>排行</small></a>
+        <a class="mob-link" data-nav="categories" href="#/categories"><span>▦</span><small>分类</small></a>
+        <a class="mob-link" data-nav="library" href="#/library"><span>★</span><small>我的</small></a>
+      </nav>
     </div>
 
-    <!-- Tech Route Comparison Modal -->
-    <div id="bench-modal" class="modal hidden" role="dialog" aria-modal="true">
-      <div class="modal-card">
-        <div class="modal-head">
-          <h3>Web 端 3D 技术路线评估表（实测对比）</h3>
-          <button id="btn-close-bench" class="icon-btn">✕</button>
+    <!-- 4399-Style Fullscreen Iframe Sandbox Player Stage -->
+    <section id="player-stage" class="player-stage hidden" aria-label="游戏沙盒游玩容器"></section>
+
+    <!-- 4399 Architecture & Engine Benchmark Modal -->
+    <div id="arch-modal" class="tp-modal hidden" role="dialog" aria-modal="true" aria-labelledby="arch-title">
+      <div class="tp-modal-card wide">
+        <div class="tp-modal-head">
+          <h3 id="arch-title">4399 H5 平台技术架构 & 3D 引擎实测</h3>
+          <button type="button" class="tp-icon-btn sm" data-close="arch-modal">✕</button>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>技术方案</th>
-                <th>适用代表品类</th>
-                <th>首包体积</th>
-                <th>冷启动 / 流畅度</th>
-                <th>可行性结论</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Three.js PBR + Matter.js</strong></td>
-                <td>消除、合成（3D 水晶物理碰撞）</td>
-                <td class="mono">~610 KB</td>
-                <td>&lt;300ms · 60 FPS 满帧</td>
-                <td><span class="verdict ok">首选 · 质感与物理兼得</span></td>
-              </tr>
-              <tr>
-                <td><strong>Three.js PBR + Bloom + GSAP</strong></td>
-                <td>放置养成 / 卡牌对战 / 经营 / 派对</td>
-                <td class="mono">~540 KB</td>
-                <td>&lt;280ms · ACES 光影泛光</td>
-                <td><span class="verdict ok">首选 · 轻量精品 3D</span></td>
-              </tr>
-              <tr>
-                <td><strong>原生 WebGL2 GLSL Shader</strong></td>
-                <td>互动剧情（雨夜散景实时渲染）</td>
-                <td class="mono">&lt;40 KB</td>
-                <td>&lt;120ms · GPU 零卡顿</td>
-                <td><span class="verdict ok">首选 · 秒开剧场体验</span></td>
-              </tr>
-              <tr class="row-compare">
-                <td><strong>Unity WebGL（横向对比）</strong></td>
-                <td>重度跨端 3D 工程复用</td>
-                <td class="mono">15–45 MB</td>
-                <td>4–12s 加载 · 移动端高耗电</td>
-                <td><span class="verdict warn">慎选 · 不利 H5 裂变</span></td>
-              </tr>
-            </tbody>
-          </table>
+
+        <div class="modal-tabs" id="arch-tabs">
+          <button type="button" class="modal-tab active" data-arch-tab="platform">4399 沙盒与 h5api 架构</button>
+          <button type="button" class="modal-tab" data-arch-tab="engine">Web 端 3D 引擎实测对比</button>
+        </div>
+
+        <div id="arch-tab-platform">
+          <div class="arch-flow">
+            <div class="arch-node">
+              <div class="arch-node-tag">宿主壳层 · TapPlay 3D</div>
+              <strong>发现 / 排行 / 详情 / 评分社区</strong>
+              <p>零 WebGL 常驻开销，GPU 100% 留给游玩沙盒</p>
+            </div>
+            <div class="arch-arrow">⇄<small>postMessage</small></div>
+            <div class="arch-node accent">
+              <div class="arch-node-tag">h5api v1.0 通信桥</div>
+              <strong>双向协议信封 + Promise 回调</strong>
+              <p>登录同步 / 分数榜 / 云存档 / 激励助力 / FPS 遥测</p>
+            </div>
+            <div class="arch-arrow">⇄<small>sandbox</small></div>
+            <div class="arch-node">
+              <div class="arch-node-tag">4399 隔离容器 · iframe</div>
+              <strong>独立 DOM / CSS / WebGL 生命周期</strong>
+              <p>切换即销毁释放显存，支持 PC 宽屏与手机 9:16 视口</p>
+            </div>
+          </div>
+
+          <div class="cap-grid">
+            <div class="cap-item"><span>WebGL 2.0 硬件加速</span><strong id="cap-webgl2">检测中</strong></div>
+            <div class="cap-item"><span>Canvas 2D HiDPI</span><strong id="cap-canvas2d">检测中</strong></div>
+            <div class="cap-item"><span>Web Audio API</span><strong id="cap-audio">检测中</strong></div>
+            <div class="cap-item"><span>iframe Sandbox</span><strong class="ok">支持 (受控隔离)</strong></div>
+          </div>
+
+          <div class="sdk-api-grid">
+            <div class="sdk-chip"><code>h5api.submitScore()</code><span>上报最高分并合并平台榜</span></div>
+            <div class="sdk-chip"><code>h5api.saveCloudData()</code><span>跨刷新云存档 JSON 快照</span></div>
+            <div class="sdk-chip"><code>h5api.showRewardedBoost()</code><span>拉起宿主 3s 激励助力弹窗</span></div>
+            <div class="sdk-chip"><code>h5api.reportMetrics()</code><span>每 500ms 同步沙盒 FPS 帧率</span></div>
+          </div>
+        </div>
+
+        <div id="arch-tab-engine" class="hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>技术方案</th>
+                  <th>适用代表品类</th>
+                  <th>首包体积</th>
+                  <th>冷启动 / 流畅度</th>
+                  <th>可行性结论</th>
+                </tr>
+              </thead>
+              <tbody id="bench-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- Profile Editor Modal -->
+    <div id="profile-modal" class="tp-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+      <div class="tp-modal-card">
+        <div class="tp-modal-head">
+          <h3 id="profile-title">编辑游客档案</h3>
+          <button type="button" class="tp-icon-btn sm" data-close="profile-modal">✕</button>
+        </div>
+        <form id="profile-form" class="profile-form">
+          <div class="field-group">
+            <label>选择头像</label>
+            <div id="avatar-picker" class="avatar-picker"></div>
+          </div>
+          <div class="field-group">
+            <label for="input-nickname">玩家昵称（将同步至 4399 沙盒与排行榜）</label>
+            <input id="input-nickname" type="text" maxlength="16" placeholder="输入昵称" required />
+          </div>
+          <div class="field-group">
+            <label for="input-bio">个性签名</label>
+            <input id="input-bio" type="text" maxlength="40" placeholder="一句话介绍你的游戏口味" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="tp-btn ghost" data-close="profile-modal">取消</button>
+            <button type="submit" class="tp-btn primary">保存并同步</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Screenshot Lightbox Modal -->
+    <div id="lightbox-modal" class="tp-modal hidden" role="dialog" aria-modal="true">
+      <div class="lightbox-card">
+        <button type="button" class="lightbox-close" data-close="lightbox-modal" aria-label="关闭大图">✕</button>
+        <img id="lightbox-img" src="" alt="" />
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+      </div>
+    </div>
+
+    <div id="toast" class="tp-toast hidden" role="status" aria-live="polite"></div>
 
     <script type="module" src="./hub/main.js"></script>
   </body>

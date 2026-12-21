@@ -5,6 +5,7 @@ import { createThreeStudio } from '../../../shared/three-studio.js';
 import { createWoodPlankTexture, createOrbSurfaceTexture } from '../../../shared/textures.js';
 import { mountPerfHud } from '../../../shared/perf-hud.js';
 import { sound } from '../../../shared/sound.js';
+import { h5api } from '../../../shared/platform-sdk.js';
 
 mountPerfHud({ engineLabel: 'Three.js PBR + Matter.js' });
 
@@ -366,6 +367,8 @@ function updateScoreUI() {
   if (score > bestScore) {
     bestScore = score;
     localStorage.setItem(BEST_KEY, String(bestScore));
+    h5api.submitScore(bestScore, { bestScore, unit: '分' });
+    h5api.saveCloudData({ bestScore });
   }
   bestEl.textContent = String(bestScore);
   comboEl.textContent = `连击 x${combo}`;
@@ -520,10 +523,18 @@ function dropOrb() {
   updateNextUI();
 }
 
-function triggerRescue() {
+async function triggerRescue() {
   if (gameOver || rescueUses <= 0) return;
   if (orbs.length === 0) {
     showToast('当前水晶酒槽暂无特调球可消除');
+    return;
+  }
+  const boostRes = await h5api.showRewardedBoost({
+    reason: '好友助力消除上方阻碍水晶球',
+    rewardLabel: '消球助力 ×1',
+  });
+  if (!boostRes?.granted) {
+    showToast('已取消助力消除');
     return;
   }
   const smallOrbs = orbs.filter((o) => o.tier <= 3);
@@ -601,6 +612,7 @@ document.getElementById('btn-copy-share').addEventListener('click', async () => 
     shareInputEl.select();
   }
   sound.playCoin();
+  h5api.share({ title: '午夜特调 3D · 水晶酒槽', score, url: shareInputEl.value });
   showToast('挑战链接已复制！');
 });
 
@@ -665,6 +677,9 @@ function animate(now) {
         finalBestEl.textContent = String(bestScore);
         gameoverOverlay.classList.remove('hidden');
         sound.playFail();
+        h5api.submitScore(score, { bestScore, unit: '分', gameOver: true });
+        h5api.saveCloudData({ bestScore }, { force: true });
+        h5api.reportEvent('game_over', { score, bestScore });
       }
     } else {
       dangerSeconds = Math.max(0, dangerSeconds - dtSec * 0.8);

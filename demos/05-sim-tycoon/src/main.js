@@ -9,6 +9,7 @@ import {
 } from '../../../shared/textures.js';
 import { mountPerfHud } from '../../../shared/perf-hud.js';
 import { sound } from '../../../shared/sound.js';
+import { h5api } from '../../../shared/platform-sdk.js';
 
 mountPerfHud({ engineLabel: 'Three.js PBR + Bloom' });
 
@@ -629,6 +630,7 @@ upgradeTileBtn.addEventListener('click', () => {
   spawnScreenPopup(selectedTile.gx, selectedTile.gz, `Lv.${cell.level + 1}!`);
   sound.playWin();
   updateHUD();
+  syncTycoonMetrics(true);
   openInspector(selectedTile.gx, selectedTile.gz);
 });
 
@@ -643,6 +645,7 @@ demolishTileBtn.addEventListener('click', () => {
   inspectorCard.classList.add('hidden');
   sound.playPop();
   updateHUD();
+  syncTycoonMetrics(true);
 });
 
 document.getElementById('btn-close-insp').addEventListener('click', () => inspectorCard.classList.add('hidden'));
@@ -687,8 +690,29 @@ likeFriendBtn.addEventListener('click', () => {
   likeFriendBtn.textContent = '✓ 已点赞并领取';
   sound.playWin();
   updateHUD();
+  h5api.reportEvent('friend_terrace_liked', { bonus: 200 });
   showToast('点赞好友天台成功！获得团队共建礼包 +$200');
 });
+
+let lastTycoonSyncAt = 0;
+function syncTycoonMetrics(force = false) {
+  if (isVisiting) return;
+  const now = performance.now();
+  if (!force && now - lastTycoonSyncAt < 8000) return;
+  lastTycoonSyncAt = now;
+  const { totalIncome, totalPop, totalLevels } = calculateStats();
+  const prosperity = Math.floor(cash + totalIncome * 10);
+  h5api.submitScore(prosperity, {
+    income: totalIncome,
+    pop: totalPop,
+    levels: totalLevels,
+    unit: '繁荣度',
+  });
+  h5api.saveCloudData(
+    { cash: Math.floor(cash), totalPop, totalLevels, layout: snapshotLayout() },
+    { force },
+  );
+}
 
 // Init default terrace
 placeBuilding(1, 2, 'bar', 1);
@@ -706,6 +730,7 @@ function animate(now) {
   if (!isVisiting) {
     const { totalIncome } = calculateStats();
     cash += totalIncome * dt;
+    syncTycoonMetrics(false);
   }
 
   hudTick += dt;

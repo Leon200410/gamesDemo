@@ -8,6 +8,7 @@ import {
 } from '../../../shared/textures.js';
 import { mountPerfHud } from '../../../shared/perf-hud.js';
 import { sound } from '../../../shared/sound.js';
+import { h5api } from '../../../shared/platform-sdk.js';
 import { buildStarterDeck } from './cards.js';
 import victoriaUrl from '../../../shared/art/victoria-boss.jpg';
 
@@ -310,6 +311,9 @@ function applyDamageToPlayer(rawDmg) {
 function checkOutcome() {
   if (state.boss.hp <= 0) {
     state.over = true;
+    const battleScore = Math.max(500, 1000 + state.player.hp * 20 - state.turn * 30);
+    h5api.submitScore(battleScore, { turns: state.turn, result: '胜利', unit: '战力分' });
+    h5api.reportEvent('boss_defeated', { turns: state.turn, hpLeft: state.player.hp, score: battleScore });
     endKickerEl.textContent = 'VICTORY';
     endTitleEl.textContent = '击败红桃女爵 · 胜利！';
     endDescEl.textContent = `你在第 ${state.turn} 回合终结了维多利亚！`;
@@ -319,6 +323,7 @@ function checkOutcome() {
   }
   if (state.player.hp <= 0) {
     state.over = true;
+    h5api.reportEvent('battle_defeat', { bossHpLeft: state.boss.hp, turns: state.turn });
     endKickerEl.textContent = 'DEFEAT';
     endTitleEl.textContent = '遗憾落败 · 再接再厉';
     endDescEl.textContent = '红桃女爵攻破了防线，调整出牌节奏再试一次！';
@@ -563,6 +568,7 @@ document.getElementById('btn-copy-invite').addEventListener('click', async () =>
     inviteInput.select();
   }
   sound.playCoin();
+  h5api.share({ title: '暗夜牌局 3D · 红桃女爵', desc: '2v2 约战红桃女爵', url: inviteInput.value });
   showToast('约战房间链接已复制！');
 });
 

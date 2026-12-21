@@ -4,6 +4,7 @@ import { createThreeStudio } from '../../../shared/three-studio.js';
 import { createMarbleStageTexture } from '../../../shared/textures.js';
 import { mountPerfHud } from '../../../shared/perf-hud.js';
 import { sound } from '../../../shared/sound.js';
+import { h5api } from '../../../shared/platform-sdk.js';
 import { QUESTION_BANK, DARE_SLICES } from './questions.js';
 
 mountPerfHud({ engineLabel: 'Three.js 3D Studio' });
@@ -507,6 +508,10 @@ function finishParty() {
     )
     .join('');
   const loser = sorted[sorted.length - 1];
+  const me = PLAYERS.find((p) => p.id === 'me') || PLAYERS[0];
+  const myRank = sorted.findIndex((p) => p.id === 'me') + 1;
+  h5api.submitScore(me.score, { room: ROOM_CODE, rank: myRank, unit: '分' });
+  h5api.reportEvent('quiz_finished', { score: me.score, rank: myRank, room: ROOM_CODE });
   dareResultEl.textContent = `垫底「${loser.name}」请接受 3D 惩罚大转盘！`;
   sound.playWin();
 }
@@ -550,6 +555,7 @@ function spin3DWheel() {
       });
       const picked = DARE_SLICES[bestIdx];
       dareResultEl.textContent = `🎯 转盘停在 #${bestIdx + 1}：【${picked.label}】`;
+      h5api.reportEvent('wheel_result', { dare: picked.label, slice: bestIdx + 1 });
       sound.playWin();
       for (let i = 0; i < 4; i += 1) celebratePodium(i);
     },
@@ -607,6 +613,7 @@ document.getElementById('btn-copy-room').addEventListener('click', async () => {
     // ignore
   }
   sound.playCoin();
+  h5api.share({ title: '微醺派对 3D · 演播厅', desc: `房间号 ${ROOM_CODE}`, url });
   showToast(`房间链接已复制（${ROOM_CODE}）！`);
 });
 
