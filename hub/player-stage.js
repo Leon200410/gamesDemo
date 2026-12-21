@@ -11,6 +11,10 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function isMobileViewport() {
+  return window.innerWidth <= 768;
+}
+
 export class PlayerStage {
   constructor({ rootEl, onExit, onSwitchGame, showToast }) {
     this.rootEl = rootEl;
@@ -33,13 +37,14 @@ export class PlayerStage {
     this._renderShell();
     this._bindEvents();
     window.addEventListener('message', (ev) => this._handleMessage(ev));
+    window.addEventListener('resize', () => this._syncViewportShell());
   }
 
   _renderShell() {
     this.rootEl.innerHTML = `
       <div class="ps-topbar">
         <div class="ps-left">
-          <button type="button" class="ps-btn" id="ps-btn-exit" title="返回">
+          <button type="button" class="ps-btn" id="ps-btn-exit" title="返回" aria-label="返回">
             <span>←</span><span class="ps-label-hide-sm">返回</span>
           </button>
           <img id="ps-icon" class="ps-game-icon" src="" alt="" />
@@ -51,11 +56,11 @@ export class PlayerStage {
             <button type="button" class="ps-seg-btn active" data-vp="desktop">横屏</button>
             <button type="button" class="ps-seg-btn" data-vp="portrait">竖屏</button>
           </div>
-          <button type="button" class="ps-btn icon-only" id="ps-btn-mute" title="静音">🔊</button>
-          <button type="button" class="ps-btn icon-only" id="ps-btn-reload" title="重新加载">↻</button>
-          <button type="button" class="ps-btn icon-only" id="ps-btn-fullscreen" title="全屏">⛶</button>
-          <button type="button" class="ps-btn" id="ps-btn-drawer">
-            <span class="ps-label-hide-sm">榜单</span>
+          <button type="button" class="ps-btn icon-only" id="ps-btn-mute" title="静音" aria-label="静音">🔊</button>
+          <button type="button" class="ps-btn icon-only" id="ps-btn-reload" title="重新加载" aria-label="重新加载">↻</button>
+          <button type="button" class="ps-btn icon-only ps-hide-mobile" id="ps-btn-fullscreen" title="全屏" aria-label="全屏">⛶</button>
+          <button type="button" class="ps-btn" id="ps-btn-drawer" title="排行榜与更多游戏" aria-label="排行榜">
+            <span aria-hidden="true">🏆</span><span class="ps-label-hide-sm">榜单</span>
           </button>
         </div>
       </div>
@@ -194,9 +199,15 @@ export class PlayerStage {
     if (this.drawerOpen) this._renderDrawerContent();
   }
 
+  _syncViewportShell() {
+    // On mobile/narrow viewports, always fill screen without nested phone frame
+    const usePortraitFrame = this.viewportMode === 'portrait' && !isMobileViewport();
+    this.elFrameShell.classList.toggle('is-portrait', usePortraitFrame);
+  }
+
   setViewportMode(mode) {
     this.viewportMode = mode === 'portrait' ? 'portrait' : 'desktop';
-    this.elFrameShell.classList.toggle('is-portrait', this.viewportMode === 'portrait');
+    this._syncViewportShell();
     this.rootEl.querySelectorAll('[data-vp]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.vp === this.viewportMode);
     });
@@ -209,22 +220,42 @@ export class PlayerStage {
     this._cleanupSessionDuration();
     this.currentDemo = demo;
     this.sessionSeconds = 0;
+    this.drawerOpen = false;
 
     this.elIcon.src = demo.icon;
     this.elTitle.textContent = demo.title;
     this.elLoadIcon.src = demo.icon;
     this.elLoadTitle.textContent = `正在进入《${demo.title}》`;
 
-    this.setViewportMode(demo.preferredViewport === 'portrait' ? 'portrait' : 'desktop');
+    if (isMobileViewport()) {
+      this.setViewportMode('desktop');
+    } else {
+      this.setViewportMode(demo.preferredViewport === 'portrait' ? 'portrait' : 'desktop');
+    }
+
     this._syncMuteUI();
     this._syncDrawerUI();
 
     this.rootEl.classList.remove('hidden');
+    document.documentElement.classList.add('in-player-stage');
     document.body.classList.add('in-player-stage');
 
     store.recordPlayStart(demo.id);
     this._mountIframe(demo);
     this._startTimer();
+
+    // Non-blocking landscape suggestion on narrow portrait phones for wide games
+    if (
+      window.innerWidth < 540 &&
+      window.innerHeight > window.innerWidth &&
+      (demo.id === '03-card-battle' || demo.id === '05-sim-tycoon' || demo.id === '06-party-quiz')
+    ) {
+      setTimeout(() => {
+        if (this.currentDemo?.id === demo.id) {
+          this.showToast('横屏体验更佳');
+        }
+      }, 900);
+    }
     return true;
   }
 
@@ -237,6 +268,7 @@ export class PlayerStage {
     }
     this.currentDemo = null;
     this.rootEl.classList.add('hidden');
+    document.documentElement.classList.remove('in-player-stage');
     document.body.classList.remove('in-player-stage');
   }
 

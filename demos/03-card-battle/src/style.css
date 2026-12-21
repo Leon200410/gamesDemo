@@ -597,3 +597,29 @@ body {
     width: 220px;
   }
 }
+
+@media (max-width: 600px) {
+  .boss-hud {
+    top: 8px;
+    width: calc(100vw - 16px);
+  }
+  .player-hud {
+    left: 8px;
+    width: min(195px, calc(100vw - 120px));
+    bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+  .hand-dock {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 12px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hand-dock::-webkit-scrollbar {
+    display: none;
+  }
+  .tarot-card {
+    width: 88px;
+    height: 126px;
+    flex-shrink: 0;
+  }
+}

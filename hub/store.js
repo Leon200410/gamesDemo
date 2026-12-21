@@ -17,6 +17,7 @@ const defaultState = () => ({
   cloudSaves: {},
   reviews: {},
   likedReviews: {},
+  searchHistory: [],
 });
 
 function loadState() {
@@ -35,6 +36,7 @@ function loadState() {
       cloudSaves: parsed.cloudSaves || {},
       reviews: parsed.reviews || {},
       likedReviews: parsed.likedReviews || {},
+      searchHistory: Array.isArray(parsed.searchHistory) ? parsed.searchHistory : [],
     };
   } catch {
     return defaultState();
@@ -208,6 +210,31 @@ class PlatformStore {
     this._persist();
     this._notify('review');
     return item;
+  }
+
+  deleteReview(gameId, reviewId) {
+    const list = this.state.reviews[gameId] || [];
+    const next = list.filter((r) => !(r.id === reviewId && r.isMine));
+    if (next.length === list.length) return false;
+    this.state.reviews[gameId] = next;
+    this._persist();
+    this._notify('review');
+    return true;
+  }
+
+  addSearchHistory(query) {
+    const q = String(query || '').trim();
+    if (!q) return;
+    const dedup = this.state.searchHistory.filter((item) => item.toLowerCase() !== q.toLowerCase());
+    this.state.searchHistory = [q, ...dedup].slice(0, 6);
+    this._persist();
+    this._notify('search');
+  }
+
+  clearSearchHistory() {
+    this.state.searchHistory = [];
+    this._persist();
+    this._notify('search');
   }
 
   toggleReviewLike(reviewId) {

@@ -257,6 +257,80 @@ h1 {
   .aim-hint {
     display: none;
   }
+  .hud-top-left {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .glass-pill {
+    padding: 7px 10px;
+    border-radius: 12px;
+  }
+  .brand-line {
+    margin-bottom: 3px;
+    gap: 5px;
+  }
+  h1 {
+    font-size: 13px;
+  }
+  .tag {
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+  .score-nums {
+    gap: 9px;
+  }
+  .num-block strong {
+    font-size: 17px;
+  }
+  .combo-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+  .next-pill {
+    padding: 6px 9px;
+    gap: 7px;
+  }
+  .next-swatch {
+    width: 24px;
+    height: 24px;
+  }
+  .next-label {
+    font-size: 9px;
+  }
+  .next-name {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .hud-bottom-bar {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 5px;
+    gap: 4px;
+    border-radius: 14px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: calc(100vw - 12px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hud-bottom-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .hud-btn {
+    padding: 6px 7px;
+    font-size: 10.5px;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .count-tag {
+    padding: 1px 5px;
+    font-size: 10px;
+  }
 }
 
 .modal {

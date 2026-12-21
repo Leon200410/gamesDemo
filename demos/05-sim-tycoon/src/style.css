@@ -322,3 +322,56 @@ h1 {
 .hidden {
   display: none !important;
 }
+
+@media (max-width: 600px) {
+  .hud-top-left {
+    top: 8px;
+    left: 8px;
+    max-width: calc(100vw - 16px);
+    width: calc(100vw - 16px);
+    gap: 6px;
+  }
+  .brand-card {
+    padding: 9px 11px;
+  }
+  h1 {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .coop-card {
+    padding: 7px 11px;
+  }
+  .hud-right-tools {
+    top: auto;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    right: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100vw - 16px);
+    gap: 6px;
+  }
+  .tool-pill {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .build-dock {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 16px);
+    width: calc(100vw - 16px);
+    padding: 8px 10px;
+  }
+  .dock-hint {
+    display: none;
+  }
+  .build-item {
+    min-width: 104px;
+    padding: 6px 10px;
+  }
+  .inspector-card {
+    right: 8px;
+    left: 8px;
+    width: auto;
+    bottom: calc(140px + env(safe-area-inset-bottom));
+  }
+}

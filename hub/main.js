@@ -12,6 +12,8 @@ const navUserAvatar = document.getElementById('nav-user-avatar');
 const navUserName = document.getElementById('nav-user-name');
 const toastEl = document.getElementById('toast');
 
+const HOT_KEYWORDS = ['午夜列车', '卡牌', '解压', '派对', '模拟经营', '养成'];
+
 let toastTimer = null;
 function showToast(msg) {
   toastEl.textContent = msg;
@@ -47,6 +49,8 @@ function prefetchDemo(href) {
 // View State
 let heroIdx = 0;
 let heroTimer = null;
+let heroPaused = false;
+let heroTouchStartX = null;
 let discoverCat = 'all';
 let discoverSort = 'featured';
 let chartTab = 'hot';
@@ -54,6 +58,7 @@ let catFilter = 'all';
 let vibeFilter = 'all';
 let libraryTab = 'recent';
 let reviewDraftRating = 5;
+let reviewSort = 'hot';
 let lastNonPlayHash = '#/discover';
 
 const playerStage = new PlayerStage({
@@ -131,7 +136,7 @@ function buildGameCardHTML(demo) {
         <div class="card-foot">
           <span class="card-meta-line">${plays} 人玩过</span>
           <div class="card-actions">
-            <button type="button" class="tp-icon-btn sm ${fav ? 'is-fav' : ''}" data-fav="${demo.id}" title="${fav ? '取消收藏' : '收藏'}">
+            <button type="button" class="tp-icon-btn card-fav ${fav ? 'is-fav' : ''}" data-fav="${demo.id}" title="${fav ? '取消收藏' : '收藏'}" aria-label="${fav ? '取消收藏' : '收藏'}">
               ${fav ? '♥' : '♡'}
             </button>
             <a class="tp-btn primary sm" href="#/play/${demo.id}">开始玩</a>
@@ -142,12 +147,71 @@ function buildGameCardHTML(demo) {
   `;
 }
 
+// Partial Hero DOM update — never re-renders the entire page on autoplay
+function updateHeroSlide(nextIdx) {
+  heroIdx = ((nextIdx % DEMOS.length) + DEMOS.length) % DEMOS.length;
+  const heroCard = document.getElementById('hero-card');
+  if (!heroCard) return;
+
+  const d = DEMOS[heroIdx];
+  const rate = store.getComputedRating(d);
+  const plays = formatPlays(store.getTotalPlayCount(d));
+
+  const bg = heroCard.querySelector('.hero-bg');
+  const title = heroCard.querySelector('.hero-title');
+  const quote = heroCard.querySelector('.hero-quote');
+  const meta = heroCard.querySelector('.hero-meta');
+  const playLink = heroCard.querySelector('[data-hero-play]');
+  const detailLink = heroCard.querySelector('[data-hero-detail]');
+
+  if (bg) {
+    bg.src = d.cover;
+    bg.alt = d.title;
+  }
+  if (title) title.textContent = d.title;
+  if (quote) quote.textContent = d.editorialQuote;
+  if (meta) {
+    meta.innerHTML = `
+      <span class="hero-rating">★ ${rate.rating.toFixed(1)}</span>
+      <span>${escapeHtml(d.categoryLabel)}</span>
+      <span>·</span>
+      <span>${plays} 人玩过</span>
+    `;
+  }
+  if (playLink) playLink.href = `#/play/${d.id}`;
+  if (detailLink) detailLink.href = `#/game/${d.id}`;
+
+  heroCard.querySelectorAll('[data-hero-idx]').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.heroIdx) === heroIdx);
+  });
+}
+
+function stopHeroTimer() {
+  if (heroTimer) {
+    clearInterval(heroTimer);
+    heroTimer = null;
+  }
+}
+
+function startHeroTimer() {
+  stopHeroTimer();
+  heroTimer = setInterval(() => {
+    const hash = window.location.hash || '#/discover';
+    if (!hash.startsWith('#/discover') || heroPaused || window.scrollY > 240) return;
+    if (!document.getElementById('hero-card')) return;
+    updateHeroSlide(heroIdx + 1);
+  }, 6500);
+}
+
 // ==================== Views ====================
 function renderDiscover() {
   setActiveNav('discover');
+  document.body.classList.remove('in-detail-mobile');
+
   const heroDemo = DEMOS[heroIdx % DEMOS.length];
   const heroRate = store.getComputedRating(heroDemo);
   const heroPlays = formatPlays(store.getTotalPlayCount(heroDemo));
+  const recent = store.getRecentPlayedDemos().slice(0, 5);
 
   let list = [...DEMOS];
   if (discoverCat !== 'all') list = list.filter((d) => d.categoryId === discoverCat);
@@ -161,8 +225,28 @@ function renderDiscover() {
     .filter((x) => x.review)
     .slice(0, 3);
 
+  const continueStripHtml = recent.length
+    ? `
+      <section class="continue-strip" aria-label="继续游玩">
+        <div class="continue-label">继续游玩</div>
+        <div class="continue-row">
+          ${recent
+            .map(
+              ({ demo }) => `
+            <a class="continue-chip" href="#/play/${demo.id}">
+              <img src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" />
+              <span>${escapeHtml(demo.shortTitle)}</span>
+            </a>
+          `,
+            )
+            .join('')}
+        </div>
+      </section>
+    `
+    : '';
+
   viewRoot.innerHTML = `
-    <section class="hero-card" aria-label="今日推荐">
+    <section id="hero-card" class="hero-card" aria-label="今日推荐">
       <img class="hero-bg" src="${heroDemo.cover}" alt="${escapeHtml(heroDemo.title)}" />
       <div class="hero-scrim"></div>
       <div class="hero-content">
@@ -176,10 +260,11 @@ function renderDiscover() {
           <span>${heroPlays} 人玩过</span>
         </div>
         <div class="hero-actions">
-          <a class="tp-btn primary lg" href="#/play/${heroDemo.id}">▶ 开始玩</a>
-          <a class="tp-btn ghost lg" href="#/game/${heroDemo.id}">查看详情</a>
+          <a class="tp-btn primary lg" data-hero-play href="#/play/${heroDemo.id}">▶ 开始玩</a>
+          <a class="tp-btn ghost lg" data-hero-detail href="#/game/${heroDemo.id}">查看详情</a>
         </div>
       </div>
+
       <div class="hero-strip">
         ${DEMOS.map(
           (d, idx) => `
@@ -190,14 +275,31 @@ function renderDiscover() {
         `,
         ).join('')}
       </div>
+
+      <div class="hero-dots" aria-label="切换推荐游戏">
+        ${DEMOS.map(
+          (d, idx) => `
+          <button type="button" class="hero-dot ${idx === heroIdx ? 'active' : ''}" data-hero-idx="${idx}" aria-label="切换到 ${escapeHtml(d.shortTitle)}">
+            <span></span>
+          </button>
+        `,
+        ).join('')}
+      </div>
     </section>
+
+    ${continueStripHtml}
 
     <div class="section-head">
       <h2>精选游戏</h2>
+      <select id="discover-sort" class="sort-select" aria-label="排序方式">
+        <option value="featured" ${discoverSort === 'featured' ? 'selected' : ''}>推荐</option>
+        <option value="rating" ${discoverSort === 'rating' ? 'selected' : ''}>评分最高</option>
+        <option value="plays" ${discoverSort === 'plays' ? 'selected' : ''}>最多人玩</option>
+      </select>
     </div>
 
     <div class="filter-toolbar">
-      <div class="chip-row">
+      <div class="chip-row scroll-x">
         ${CATEGORIES.map(
           (c) => `
           <button type="button" class="filter-chip ${discoverCat === c.id ? 'active' : ''}" data-dcat="${c.id}">
@@ -206,11 +308,6 @@ function renderDiscover() {
         `,
         ).join('')}
       </div>
-      <select id="discover-sort" class="sort-select" aria-label="排序方式">
-        <option value="featured" ${discoverSort === 'featured' ? 'selected' : ''}>推荐</option>
-        <option value="rating" ${discoverSort === 'rating' ? 'selected' : ''}>评分最高</option>
-        <option value="plays" ${discoverSort === 'plays' ? 'selected' : ''}>最多人玩</option>
-      </select>
     </div>
 
     <section class="game-grid">${list.map(buildGameCardHTML).join('')}</section>
@@ -243,21 +340,46 @@ function renderDiscover() {
     </section>
   `;
 
-  if (heroTimer) clearInterval(heroTimer);
-  heroTimer = setInterval(() => {
-    if (!window.location.hash || window.location.hash === '#/discover') {
-      heroIdx = (heroIdx + 1) % DEMOS.length;
-      renderDiscover();
-    }
-  }, 6500);
+  const heroCard = document.getElementById('hero-card');
+  if (heroCard) {
+    heroCard.addEventListener('pointerenter', () => {
+      heroPaused = true;
+    });
+    heroCard.addEventListener('pointerleave', () => {
+      heroPaused = false;
+    });
+    heroCard.addEventListener(
+      'touchstart',
+      (e) => {
+        heroPaused = true;
+        heroTouchStartX = e.touches[0]?.clientX ?? null;
+      },
+      { passive: true },
+    );
+    heroCard.addEventListener(
+      'touchend',
+      (e) => {
+        const endX = e.changedTouches[0]?.clientX ?? null;
+        if (heroTouchStartX !== null && endX !== null) {
+          const dx = endX - heroTouchStartX;
+          if (Math.abs(dx) > 40) {
+            updateHeroSlide(dx < 0 ? heroIdx + 1 : heroIdx - 1);
+          }
+        }
+        heroTouchStartX = null;
+        heroPaused = false;
+      },
+      { passive: true },
+    );
+  }
+
+  startHeroTimer();
 }
 
 function renderCharts() {
   setActiveNav('charts');
-  if (heroTimer) {
-    clearInterval(heroTimer);
-    heroTimer = null;
-  }
+  document.body.classList.remove('in-detail-mobile');
+  stopHeroTimer();
 
   const rows = DEMOS.map((demo) => {
     const rate = store.getComputedRating(demo);
@@ -303,6 +425,12 @@ function renderCharts() {
                 : myBest > 0
                   ? `我的最佳 · ${demo.scoreUnit}`
                   : `榜首 · ${demo.scoreUnit}`;
+          const compactMeta =
+            chartTab === 'hot'
+              ? `${demo.categoryLabel} · ${formatPlays(plays)}人`
+              : chartTab === 'rating'
+                ? `${demo.categoryLabel} · ★${rate.rating.toFixed(1)}`
+                : `${demo.categoryLabel} · ${(myBest || topScore).toLocaleString()}${demo.scoreUnit}`;
           return `
             <article class="chart-row" data-prefetch="${demo.href}">
               <span class="chart-rank r-${idx + 1}">${idx + 1}</span>
@@ -311,8 +439,9 @@ function renderCharts() {
               </a>
               <div class="chart-info">
                 <a href="#/game/${demo.id}"><h3>${escapeHtml(demo.title)}</h3></a>
-                <p>${escapeHtml(demo.editorialQuote)}</p>
-                <div class="tag-row">
+                <p class="chart-desc">${escapeHtml(demo.editorialQuote)}</p>
+                <div class="chart-compact-meta">${escapeHtml(compactMeta)}</div>
+                <div class="tag-row chart-tags">
                   <span class="tag-pill">${escapeHtml(demo.categoryLabel)}</span>
                   <span class="tag-pill">${escapeHtml(demo.genre)}</span>
                 </div>
@@ -321,7 +450,7 @@ function renderCharts() {
                 <strong>${statMain}</strong>
                 <span>${statSub}</span>
               </div>
-              <a class="tp-btn primary sm" href="#/play/${demo.id}">开始玩</a>
+              <a class="tp-btn primary sm chart-play-btn" href="#/play/${demo.id}">开始玩</a>
             </article>
           `;
         })
@@ -332,10 +461,8 @@ function renderCharts() {
 
 function renderCategories() {
   setActiveNav('categories');
-  if (heroTimer) {
-    clearInterval(heroTimer);
-    heroTimer = null;
-  }
+  document.body.classList.remove('in-detail-mobile');
+  stopHeroTimer();
 
   const list = DEMOS.filter((d) => {
     if (catFilter !== 'all' && d.categoryId !== catFilter) return false;
@@ -351,7 +478,7 @@ function renderCategories() {
     <div class="panel-card">
       <div style="margin-bottom:14px">
         <div class="side-section-title" style="padding-left:0">类型</div>
-        <div class="chip-row">
+        <div class="chip-row scroll-x">
           ${CATEGORIES.map(
             (c) => `
             <button type="button" class="filter-chip ${catFilter === c.id ? 'active' : ''}" data-cfilter="${c.id}">${c.label}</button>
@@ -361,7 +488,7 @@ function renderCategories() {
       </div>
       <div>
         <div class="side-section-title" style="padding-left:0">玩法偏好</div>
-        <div class="chip-row">
+        <div class="chip-row scroll-x">
           ${VIBES.map(
             (v) => `
             <button type="button" class="filter-chip ${vibeFilter === v.id ? 'active' : ''}" data-vfilter="${v.id}">${v.label}</button>
@@ -379,12 +506,47 @@ function renderCategories() {
   `;
 }
 
+function renderSearchPage(rawQuery) {
+  setActiveNav('');
+  document.body.classList.remove('in-detail-mobile');
+  stopHeroTimer();
+
+  const q = String(rawQuery || '').trim();
+  const matches = q
+    ? DEMOS.filter((d) =>
+        [d.title, d.categoryLabel, d.genre, d.editorialQuote, ...d.tags]
+          .join(' ')
+          .toLowerCase()
+          .includes(q.toLowerCase()),
+      )
+    : [...DEMOS];
+
+  viewRoot.innerHTML = `
+    <a href="#/discover" class="breadcrumb">← 返回发现</a>
+    <div class="section-head" style="margin-top:0">
+      <div>
+        <h2>${q ? `搜索“${escapeHtml(q)}”` : '全部游戏'}</h2>
+        <p>共找到 ${matches.length} 款游戏</p>
+      </div>
+    </div>
+    ${
+      matches.length
+        ? `<section class="game-grid">${matches.map(buildGameCardHTML).join('')}</section>`
+        : `<div class="empty-state">
+             <h3>未找到相关游戏</h3>
+             <p>换个关键词，或者试试下面这些热门标签</p>
+             <div class="chip-row" style="justify-content:center">
+               ${HOT_KEYWORDS.map((kw) => `<button type="button" class="filter-chip" data-hot-kw="${kw}">${kw}</button>`).join('')}
+             </div>
+           </div>`
+    }
+  `;
+}
+
 function renderLibrary() {
   setActiveNav('library');
-  if (heroTimer) {
-    clearInterval(heroTimer);
-    heroTimer = null;
-  }
+  document.body.classList.remove('in-detail-mobile');
+  stopHeroTimer();
 
   const recent = store.getRecentPlayedDemos();
   const favDemos = store.state.favorites.map((id) => getDemoById(id)).filter(Boolean);
@@ -458,20 +620,29 @@ function renderLibrary() {
 
 function renderGameDetail(gameId) {
   setActiveNav('');
-  if (heroTimer) {
-    clearInterval(heroTimer);
-    heroTimer = null;
-  }
+  stopHeroTimer();
 
   const demo = getDemoById(gameId);
   if (!demo) {
+    document.body.classList.remove('in-detail-mobile');
     viewRoot.innerHTML = `<div class="empty-state"><h3>未找到该游戏</h3><a class="tp-btn primary" href="#/discover">返回发现页</a></div>`;
     return;
   }
 
+  document.body.classList.add('in-detail-mobile');
+
   const { rating, dist, reviewCount } = store.getComputedRating(demo);
   const fav = store.isFavorite(demo.id);
-  const reviews = store.getReviewsForGame(demo);
+  const rawReviews = store.getReviewsForGame(demo);
+  const reviews = [...rawReviews].sort((a, b) => {
+    if (reviewSort === 'newest') {
+      if (a.isMine !== b.isMine) return a.isMine ? -1 : 1;
+      return String(b.date).localeCompare(String(a.date));
+    }
+    const la = a.likes + (store.isReviewLiked(a.id) ? 1 : 0);
+    const lb = b.likes + (store.isReviewLiked(b.id) ? 1 : 0);
+    return lb - la;
+  });
   const leaderboard = store.getMergedLeaderboard(demo);
   const plays = formatPlays(store.getTotalPlayCount(demo));
   const myHist = store.state.playHistory[demo.id];
@@ -498,13 +669,13 @@ function renderGameDetail(gameId) {
           <button type="button" class="tp-btn ghost lg ${fav ? 'is-fav' : ''}" data-fav="${demo.id}">
             ${fav ? '♥ 已收藏' : '♡ 收藏'}
           </button>
-          <button type="button" class="tp-btn ghost lg" id="btn-share-detail">分享</button>
+          <button type="button" class="tp-btn ghost lg" data-share-detail="${demo.id}">分享</button>
         </div>
       </div>
     </section>
 
     <div class="detail-grid">
-      <div>
+      <div class="detail-primary">
         <section class="panel-card">
           <h3>游戏截图</h3>
           <div class="gallery-strip">
@@ -534,7 +705,14 @@ function renderGameDetail(gameId) {
         </section>
 
         <section class="panel-card">
-          <h3>玩家评价 (${reviews.length})</h3>
+          <div class="panel-head-row">
+            <h3>玩家评价 (${reviews.length})</h3>
+            <div class="mini-seg">
+              <button type="button" class="mini-seg-btn ${reviewSort === 'hot' ? 'active' : ''}" data-rsort="hot">最热</button>
+              <button type="button" class="mini-seg-btn ${reviewSort === 'newest' ? 'active' : ''}" data-rsort="newest">最新</button>
+            </div>
+          </div>
+
           <form id="review-form" class="review-form" data-game-id="${demo.id}">
             <div class="star-picker">
               <span>评分</span>
@@ -570,7 +748,13 @@ function renderGameDetail(gameId) {
                     </div>
                     <p class="review-text">${escapeHtml(r.text)}</p>
                     <div class="review-foot">
-                      <span></span>
+                      <div>
+                        ${
+                          r.isMine
+                            ? `<button type="button" class="text-danger-btn" data-del-review="${r.id}" data-del-game="${demo.id}">删除</button>`
+                            : ''
+                        }
+                      </div>
                       <button type="button" class="like-btn ${liked ? 'liked' : ''}" data-like-review="${r.id}">
                         👍 ${likeCount}
                       </button>
@@ -583,7 +767,7 @@ function renderGameDetail(gameId) {
         </section>
       </div>
 
-      <aside>
+      <aside class="detail-aside">
         <section class="panel-card">
           <h3>评分</h3>
           <div class="rating-box">
@@ -639,20 +823,17 @@ function renderGameDetail(gameId) {
         </section>
       </aside>
     </div>
-  `;
 
-  const shareBtn = document.getElementById('btn-share-detail');
-  if (shareBtn) {
-    shareBtn.addEventListener('click', async () => {
-      const url = `${window.location.origin}${window.location.pathname}#/game/${demo.id}`;
-      try {
-        await navigator.clipboard.writeText(url);
-      } catch {
-        // ignore clipboard error
-      }
-      showToast('已复制分享链接');
-    });
-  }
+    <div class="detail-sticky-bar" aria-label="快捷操作">
+      <button type="button" class="tp-icon-btn sticky-icon ${fav ? 'is-fav' : ''}" data-fav="${demo.id}" aria-label="${fav ? '取消收藏' : '收藏'}">
+        ${fav ? '♥' : '♡'}
+      </button>
+      <button type="button" class="tp-icon-btn sticky-icon" data-share-detail="${demo.id}" aria-label="分享">
+        ↗
+      </button>
+      <a class="tp-btn primary lg sticky-play" href="#/play/${demo.id}">▶ 开始玩</a>
+    </div>
+  `;
 }
 
 // ==================== Hash Router ====================
@@ -661,9 +842,7 @@ function renderRoute() {
   const playMatch = hash.match(/^#\/play\/([^/?]+)/);
   if (playMatch) {
     const ok = playerStage.open(playMatch[1]);
-    if (!ok) {
-      window.location.hash = '#/discover';
-    }
+    if (!ok) window.location.hash = '#/discover';
     return;
   }
 
@@ -675,6 +854,14 @@ function renderRoute() {
   const gameMatch = hash.match(/^#\/game\/([^/?]+)/);
   if (gameMatch) {
     renderGameDetail(gameMatch[1]);
+    window.scrollTo({ top: 0 });
+    return;
+  }
+
+  if (hash.startsWith('#/search')) {
+    const qs = hash.split('?')[1] || '';
+    const q = new URLSearchParams(qs).get('q') || '';
+    renderSearchPage(q);
     window.scrollTo({ top: 0 });
     return;
   }
@@ -692,7 +879,7 @@ function renderRoute() {
 }
 
 // ==================== Event Delegation ====================
-viewRoot.addEventListener('click', (e) => {
+viewRoot.addEventListener('click', async (e) => {
   const favBtn = e.target.closest('[data-fav]');
   if (favBtn) {
     e.preventDefault();
@@ -702,10 +889,22 @@ viewRoot.addEventListener('click', (e) => {
     return;
   }
 
+  const shareBtn = e.target.closest('[data-share-detail]');
+  if (shareBtn) {
+    const url = `${window.location.origin}${window.location.pathname}#/game/${shareBtn.dataset.shareDetail}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // ignore clipboard error
+    }
+    showToast('已复制分享链接');
+    return;
+  }
+
   const heroBtn = e.target.closest('[data-hero-idx]');
   if (heroBtn) {
-    heroIdx = Number(heroBtn.dataset.heroIdx) || 0;
-    renderDiscover();
+    updateHeroSlide(Number(heroBtn.dataset.heroIdx) || 0);
+    startHeroTimer();
     return;
   }
 
@@ -734,6 +933,14 @@ viewRoot.addEventListener('click', (e) => {
   if (vfBtn) {
     vibeFilter = vfBtn.dataset.vfilter;
     renderCategories();
+    return;
+  }
+
+  const hotKwBtn = e.target.closest('[data-hot-kw]');
+  if (hotKwBtn) {
+    const kw = hotKwBtn.dataset.hotKw;
+    store.addSearchHistory(kw);
+    window.location.hash = `#/search?q=${encodeURIComponent(kw)}`;
     return;
   }
 
@@ -769,6 +976,24 @@ viewRoot.addEventListener('click', (e) => {
     return;
   }
 
+  const rsortBtn = e.target.closest('[data-rsort]');
+  if (rsortBtn) {
+    reviewSort = rsortBtn.dataset.rsort;
+    const gameMatch = (window.location.hash || '').match(/^#\/game\/([^/?]+)/);
+    if (gameMatch) renderGameDetail(gameMatch[1]);
+    return;
+  }
+
+  const delBtn = e.target.closest('[data-del-review]');
+  if (delBtn) {
+    const ok = store.deleteReview(delBtn.dataset.delGame, delBtn.dataset.delReview);
+    if (ok) {
+      showToast('已删除评价');
+      renderGameDetail(delBtn.dataset.delGame);
+    }
+    return;
+  }
+
   const likeBtn = e.target.closest('[data-like-review]');
   if (likeBtn) {
     store.toggleReviewLike(likeBtn.dataset.likeReview);
@@ -797,6 +1022,7 @@ viewRoot.addEventListener('submit', (e) => {
     }
     store.addReview(gameId, { rating: reviewDraftRating, text });
     reviewDraftRating = 5;
+    reviewSort = 'newest';
     showToast('已发布评价');
     renderGameDetail(gameId);
   }
@@ -811,14 +1037,36 @@ viewRoot.addEventListener(
   true,
 );
 
-// ==================== Search Autocomplete ====================
-function renderSearchResults(q) {
+// ==================== Search Autocomplete & Hot Keywords ====================
+function renderSearchDropdown(q) {
   const query = q.trim().toLowerCase();
   searchClear.classList.toggle('hidden', !query);
+
   if (!query) {
-    searchDropdown.classList.add('hidden');
+    const hist = store.state.searchHistory || [];
+    searchDropdown.innerHTML = `
+      <div class="search-suggest-panel">
+        ${
+          hist.length
+            ? `<div class="suggest-head">
+                 <span>最近搜索</span>
+                 <button type="button" class="suggest-clear" data-clear-search-hist>清空</button>
+               </div>
+               <div class="chip-row" style="margin-bottom:12px">
+                 ${hist.map((kw) => `<button type="button" class="filter-chip sm-chip" data-search-kw="${escapeHtml(kw)}">${escapeHtml(kw)}</button>`).join('')}
+               </div>`
+            : ''
+        }
+        <div class="suggest-head"><span>热门搜索</span></div>
+        <div class="chip-row">
+          ${HOT_KEYWORDS.map((kw) => `<button type="button" class="filter-chip sm-chip" data-search-kw="${kw}">${kw}</button>`).join('')}
+        </div>
+      </div>
+    `;
+    searchDropdown.classList.remove('hidden');
     return;
   }
+
   const matches = DEMOS.filter((d) =>
     [d.title, d.categoryLabel, d.genre, ...d.tags].join(' ').toLowerCase().includes(query),
   );
@@ -844,18 +1092,44 @@ function renderSearchResults(q) {
   searchDropdown.classList.remove('hidden');
 }
 
-searchInput.addEventListener('input', () => renderSearchResults(searchInput.value));
-searchInput.addEventListener('focus', () => {
-  if (searchInput.value.trim()) renderSearchResults(searchInput.value);
+function submitSearch(q) {
+  const query = q.trim();
+  if (!query) return;
+  store.addSearchHistory(query);
+  searchDropdown.classList.add('hidden');
+  searchInput.blur();
+  window.location.hash = `#/search?q=${encodeURIComponent(query)}`;
+}
+
+searchInput.addEventListener('input', () => renderSearchDropdown(searchInput.value));
+searchInput.addEventListener('focus', () => renderSearchDropdown(searchInput.value));
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    submitSearch(searchInput.value);
+  }
 });
 searchClear.addEventListener('click', () => {
   searchInput.value = '';
-  renderSearchResults('');
+  renderSearchDropdown('');
   searchInput.focus();
 });
 searchDropdown.addEventListener('click', (e) => {
+  if (e.target.closest('[data-clear-search-hist]')) {
+    store.clearSearchHistory();
+    renderSearchDropdown('');
+    return;
+  }
+  const kwBtn = e.target.closest('[data-search-kw]');
+  if (kwBtn) {
+    const kw = kwBtn.dataset.searchKw;
+    searchInput.value = kw;
+    submitSearch(kw);
+    return;
+  }
   const item = e.target.closest('[data-search-go]');
   if (!item) return;
+  if (searchInput.value.trim()) store.addSearchHistory(searchInput.value.trim());
   searchDropdown.classList.add('hidden');
   searchInput.value = '';
   searchClear.classList.add('hidden');

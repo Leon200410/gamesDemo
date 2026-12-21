@@ -458,3 +458,44 @@ h1 {
     width: calc(100vw - 28px);
   }
 }
+
+@media (max-width: 600px) {
+  .stage-hint {
+    display: none;
+  }
+  .hud-top-left {
+    top: 8px;
+    left: 8px;
+    width: calc(100vw - 16px);
+  }
+  .glass-card {
+    padding: 10px 11px;
+    border-radius: 12px;
+  }
+  .header-row {
+    margin-bottom: 7px;
+  }
+  .metrics-row {
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  .metric-box {
+    padding: 6px 8px;
+  }
+  .upgrade-dock {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+    padding: 8px;
+    border-radius: 12px;
+  }
+  .upgrade-grid {
+    gap: 6px;
+  }
+  .upg-card {
+    padding: 7px 8px;
+    gap: 5px;
+  }
+  .buy-btn {
+    min-height: 32px;
+  }
+}

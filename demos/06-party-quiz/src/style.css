@@ -435,3 +435,35 @@ h1 {
     width: calc(50vw - 20px);
   }
 }
+
+@media (max-width: 600px) {
+  .hud-top-left {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+  }
+  .room-card {
+    padding: 8px 11px;
+  }
+  .bottom-deck {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .flank-card {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    top: auto;
+    transform: none;
+  }
+  .flank-card.left {
+    display: none;
+  }
+  .flank-card.right {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    padding: 12px;
+  }
+}

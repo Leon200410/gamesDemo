@@ -473,3 +473,66 @@ h1 {
     height: 230px;
   }
 }
+
+@media (max-width: 600px) {
+  .theater-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+    gap: 8px;
+    overflow: hidden;
+  }
+  .hud-bar {
+    padding: 9px 11px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+  h1 {
+    font-size: 16px;
+  }
+  .stats-area {
+    gap: 5px;
+  }
+  .stat-chip {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .toolbar {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+  .toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .tool-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+  .portrait-wrap {
+    min-height: 140px;
+    flex: 1;
+    overflow: hidden;
+  }
+  .character-portrait {
+    height: 100%;
+    max-height: 220px;
+  }
+  .dialogue-box {
+    padding: 12px 13px;
+    border-radius: 12px;
+  }
+  .dialogue-text {
+    font-size: 14px;
+    line-height: 1.55;
+    min-height: 54px;
+  }
+  .choices-box {
+    gap: 6px;
+  }
+}
