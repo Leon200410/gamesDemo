@@ -1,18 +1,25 @@
-import coverMerge from '../shared/art/cover-merge.jpg';
-import lunaIdol from '../shared/art/luna-idol.jpg';
-import victoriaBoss from '../shared/art/victoria-boss.jpg';
-import cardAttack from '../shared/art/card-attack.jpg';
-import cardDefense from '../shared/art/card-defense.jpg';
-import cardPoison from '../shared/art/card-poison.jpg';
-import cardArcane from '../shared/art/card-arcane.jpg';
-import storySuwan from '../shared/art/story-suwan.jpg';
-import storyLuchen from '../shared/art/story-luchen.jpg';
-import storyInformant from '../shared/art/story-informant.jpg';
-import coverTycoon from '../shared/art/cover-tycoon.jpg';
-import coverParty from '../shared/art/cover-party.jpg';
-import examRushCover from '../shared/art/exam-rush-cover.jpg';
-import examRushBoss from '../shared/art/exam-rush-boss.jpg';
-import examRushWeapons from '../shared/art/exam-rush-weapons.jpg';
+import coverMerge from '../shared/art/cover-merge.webp';
+import lunaIdol from '../shared/art/luna-idol.webp';
+import victoriaBoss from '../shared/art/victoria-boss.webp';
+import cardAttack from '../shared/art/card-attack.webp';
+import cardDefense from '../shared/art/card-defense.webp';
+import cardPoison from '../shared/art/card-poison.webp';
+import cardArcane from '../shared/art/card-arcane.webp';
+import storySuwan from '../shared/art/story-suwan.webp';
+import storyLuchen from '../shared/art/story-luchen.webp';
+import storyInformant from '../shared/art/story-informant.webp';
+import coverTycoon from '../shared/art/cover-tycoon.webp';
+import coverParty from '../shared/art/cover-party.webp';
+import examRushCover from '../shared/art/exam-rush-cover.webp';
+import examRushBoss from '../shared/art/exam-rush-boss.webp';
+import examRushWeapons from '../shared/art/exam-rush-weapons.webp';
+import iconMerge from '../shared/art/icons/cover-merge.webp';
+import iconLuna from '../shared/art/icons/luna-idol.webp';
+import iconVictoria from '../shared/art/icons/victoria-boss.webp';
+import iconSuwan from '../shared/art/icons/story-suwan.webp';
+import iconTycoon from '../shared/art/icons/cover-tycoon.webp';
+import iconParty from '../shared/art/icons/cover-party.webp';
+import iconExamRush from '../shared/art/icons/exam-rush-cover.webp';
 
 export const CATEGORIES = [
   { id: 'all', label: '全部' },
@@ -46,7 +53,7 @@ export const DEMOS = [
     genre: '物理解压',
     tags: ['轻松解压', '高分挑战', '好友助力', '单手畅玩'],
     cover: coverMerge,
-    icon: coverMerge,
+    icon: iconMerge,
     screenshots: [
       { url: coverMerge, caption: '水晶酒槽与 9 阶特调酒球' },
       { url: coverTycoon, caption: '微醺夜场氛围与光影质感' },
@@ -102,7 +109,7 @@ export const DEMOS = [
     genre: '舞台挂机',
     tags: ['自由视角', '离线收益', '舞台养成', '自动存档'],
     cover: lunaIdol,
-    icon: lunaIdol,
+    icon: iconLuna,
     screenshots: [
       { url: lunaIdol, caption: '露娜与大理石聚光灯主舞台' },
       { url: coverParty, caption: '扫射聚光灯柱与动态律动光环' },
@@ -158,7 +165,7 @@ export const DEMOS = [
     genre: '卡牌对决',
     tags: ['策略构筑', 'Boss 挑战', '协战大招', '全息卡面'],
     cover: victoriaBoss,
-    icon: victoriaBoss,
+    icon: iconVictoria,
     screenshots: [
       { url: victoriaBoss, caption: '红桃女爵 · 维多利亚' },
       { url: cardAttack, caption: '绯红斩击 · 攻击系塔罗' },
@@ -216,7 +223,7 @@ export const DEMOS = [
     genre: '悬疑剧场',
     tags: ['剧情沉浸', '悬疑推理', '多分支结局', '限时抉择'],
     cover: storySuwan,
-    icon: storySuwan,
+    icon: iconSuwan,
     screenshots: [
       { url: storySuwan, caption: '苏晚 · 404 列车关键见证者' },
       { url: storyLuchen, caption: '陆沉 · 掌握列车时刻表谜团' },
@@ -272,7 +279,7 @@ export const DEMOS = [
     genre: '露台建造',
     tags: ['自由建造', '昼夜光影', '好友互访', '自动存档'],
     cover: coverTycoon,
-    icon: coverTycoon,
+    icon: iconTycoon,
     screenshots: [
       { url: coverTycoon, caption: '都市天际线之上的立体露台庄园' },
       { url: coverMerge, caption: '升级吧台、卡座与霓虹喷泉提升人气' },
@@ -328,7 +335,7 @@ export const DEMOS = [
     genre: '答题转盘',
     tags: ['多人互动', '聚会破冰', '限时抢答', '惩罚转盘'],
     cover: coverParty,
-    icon: coverParty,
+    icon: iconParty,
     screenshots: [
       { url: coverParty, caption: '聚光灯演播厅与 4 座抢答席位' },
       { url: coverTycoon, caption: '都市冷知识、职场与情感多题库' },
@@ -384,7 +391,7 @@ export const DEMOS = [
     genre: '算术冲刺',
     tags: ['轻松解压', '高分挑战', '单手畅玩', '校园冲刺'],
     cover: examRushCover,
-    icon: examRushCover,
+    icon: iconExamRush,
     screenshots: [
       { url: examRushCover, caption: '阳光备考长廊与红蓝算术翻盘门' },
       { url: examRushBoss, caption: '终极压轴卷魔王与考场拱门决战' },

@@ -1,6 +1,6 @@
-import suwanUrl from '../../../shared/art/story-suwan.jpg';
-import luchenUrl from '../../../shared/art/story-luchen.jpg';
-import informantUrl from '../../../shared/art/story-informant.jpg';
+import suwanUrl from '../../../shared/art/story-suwan.webp';
+import luchenUrl from '../../../shared/art/story-luchen.webp';
+import informantUrl from '../../../shared/art/story-informant.webp';
 
 const PORTRAITS = {
   suwan: suwanUrl,

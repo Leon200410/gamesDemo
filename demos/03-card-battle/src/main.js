@@ -10,7 +10,7 @@ import { mountPerfHud } from '../../../shared/perf-hud.js';
 import { sound } from '../../../shared/sound.js';
 import { h5api } from '../../../shared/platform-sdk.js';
 import { buildStarterDeck } from './cards.js';
-import victoriaUrl from '../../../shared/art/victoria-boss.jpg';
+import victoriaUrl from '../../../shared/art/victoria-boss.webp';
 
 mountPerfHud({ engineLabel: 'Three.js 3D' });
 

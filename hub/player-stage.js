@@ -47,7 +47,7 @@ export class PlayerStage {
           <button type="button" class="ps-btn" id="ps-btn-exit" title="返回" aria-label="返回">
             <span>←</span><span class="ps-label-hide-sm">返回</span>
           </button>
-          <img id="ps-icon" class="ps-game-icon" src="" alt="" />
+          <img id="ps-icon" class="ps-game-icon" src="" alt="" width="28" height="28" decoding="async" />
           <strong id="ps-title" class="ps-game-title">加载中</strong>
         </div>
 
@@ -72,7 +72,7 @@ export class PlayerStage {
             <div class="ps-iframe-host" id="ps-iframe-host"></div>
 
             <div class="ps-loading" id="ps-loading">
-              <img id="ps-load-icon" class="ps-load-icon" src="" alt="" />
+              <img id="ps-load-icon" class="ps-load-icon" src="" alt="" width="72" height="72" decoding="async" />
               <div id="ps-load-title" class="ps-load-title">正在进入游戏...</div>
               <div class="ps-progress"><div class="ps-progress-bar"></div></div>
             </div>
@@ -504,7 +504,7 @@ export class PlayerStage {
           ${DEMOS.map(
             (d) => `
             <button type="button" class="ps-switch-card ${d.id === this.currentDemo.id ? 'active' : ''}" data-switch-id="${d.id}">
-              <img src="${d.icon}" alt="${d.shortTitle}" />
+              <img src="${d.icon}" alt="${d.shortTitle}" width="38" height="38" decoding="async" />
               <div class="ps-switch-info">
                 <strong>${d.shortTitle}</strong>
                 <span>${d.categoryLabel}</span>

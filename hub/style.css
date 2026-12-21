@@ -905,7 +905,7 @@ select {
   display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--surface-2);
+  background: linear-gradient(120deg, var(--surface-2) 0%, var(--border) 50%, var(--surface-2) 100%);
 }
 
 .card-cover-link img {
@@ -1543,7 +1543,7 @@ select {
 
 .gallery-item {
   border: 1px solid var(--border);
-  background: var(--surface-2);
+  background: linear-gradient(120deg, var(--surface-2) 0%, var(--border) 50%, var(--surface-2) 100%);
   padding: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;

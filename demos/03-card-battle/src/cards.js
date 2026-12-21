@@ -1,7 +1,7 @@
-import artAttack from '../../../shared/art/card-attack.jpg';
-import artDefense from '../../../shared/art/card-defense.jpg';
-import artPoison from '../../../shared/art/card-poison.jpg';
-import artArcane from '../../../shared/art/card-arcane.jpg';
+import artAttack from '../../../shared/art/card-attack.webp';
+import artDefense from '../../../shared/art/card-defense.webp';
+import artPoison from '../../../shared/art/card-poison.webp';
+import artArcane from '../../../shared/art/card-arcane.webp';
 
 export const CARD_POOL = [
   {

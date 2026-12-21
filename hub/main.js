@@ -35,7 +35,7 @@ function starsStr(n) {
   return '★'.repeat(full) + '☆'.repeat(5 - full);
 }
 
-// Prefetch demo pages silently on hover for instant open
+// Prefetch demo pages & preload next Hero cover silently for zero-flash transitions
 const prefetched = new Set();
 function prefetchDemo(href) {
   if (prefetched.has(href)) return;
@@ -44,6 +44,15 @@ function prefetchDemo(href) {
   link.rel = 'prefetch';
   link.href = href;
   document.head.appendChild(link);
+}
+
+const preloadedImages = new Set();
+function preloadImage(src) {
+  if (!src || preloadedImages.has(src)) return;
+  preloadedImages.add(src);
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = src;
 }
 
 // View State
@@ -92,7 +101,7 @@ function syncChrome() {
       .map(
         ({ demo }) => `
       <a class="side-recent-item" href="#/play/${demo.id}" title="${escapeHtml(demo.title)}">
-        <img src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" />
+        <img src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" width="30" height="30" decoding="async" />
         <span>${escapeHtml(demo.shortTitle)}</span>
       </a>
     `,
@@ -107,20 +116,21 @@ function setActiveNav(navKey) {
   });
 }
 
-function buildGameCardHTML(demo) {
+function buildGameCardHTML(demo, idx = 0) {
   const { rating } = store.getComputedRating(demo);
   const plays = formatPlays(store.getTotalPlayCount(demo));
   const fav = store.isFavorite(demo.id);
+  const coverAttrs = idx < 3 ? 'decoding="async"' : 'loading="lazy" decoding="async"';
 
   return `
     <article class="game-card" data-prefetch="${demo.href}">
       <a class="card-cover-link" href="#/game/${demo.id}">
-        <img src="${demo.cover}" alt="${escapeHtml(demo.title)}" loading="lazy" />
+        <img src="${demo.cover}" alt="${escapeHtml(demo.title)}" width="960" height="540" ${coverAttrs} />
       </a>
       <div class="card-body">
         <div class="card-head">
           <a href="#/game/${demo.id}">
-            <img class="card-icon" src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" />
+            <img class="card-icon" src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" width="46" height="46" decoding="async" />
           </a>
           <div class="card-titles">
             <a href="#/game/${demo.id}">
@@ -184,6 +194,8 @@ function updateHeroSlide(nextIdx) {
   heroCard.querySelectorAll('[data-hero-idx]').forEach((btn) => {
     btn.classList.toggle('active', Number(btn.dataset.heroIdx) === heroIdx);
   });
+
+  preloadImage(DEMOS[(heroIdx + 1) % DEMOS.length].cover);
 }
 
 function stopHeroTimer() {
@@ -234,7 +246,7 @@ function renderDiscover() {
             .map(
               ({ demo }) => `
             <a class="continue-chip" href="#/play/${demo.id}">
-              <img src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" />
+              <img src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" width="28" height="28" decoding="async" />
               <span>${escapeHtml(demo.shortTitle)}</span>
             </a>
           `,
@@ -247,7 +259,7 @@ function renderDiscover() {
 
   viewRoot.innerHTML = `
     <section id="hero-card" class="hero-card" aria-label="今日推荐">
-      <img class="hero-bg" src="${heroDemo.cover}" alt="${escapeHtml(heroDemo.title)}" />
+      <img class="hero-bg" src="${heroDemo.cover}" alt="${escapeHtml(heroDemo.title)}" width="960" height="540" fetchpriority="high" decoding="async" />
       <div class="hero-scrim"></div>
       <div class="hero-content">
         <div class="hero-kicker">今日推荐</div>
@@ -269,7 +281,7 @@ function renderDiscover() {
         ${DEMOS.map(
           (d, idx) => `
           <button type="button" class="hero-thumb ${idx === heroIdx ? 'active' : ''}" data-hero-idx="${idx}">
-            <img src="${d.icon}" alt="${escapeHtml(d.shortTitle)}" />
+            <img src="${d.icon}" alt="${escapeHtml(d.shortTitle)}" width="28" height="28" decoding="async" />
             <span>${escapeHtml(d.shortTitle)}</span>
           </button>
         `,
@@ -310,7 +322,7 @@ function renderDiscover() {
       </div>
     </div>
 
-    <section class="game-grid">${list.map(buildGameCardHTML).join('')}</section>
+    <section class="game-grid">${list.map((d, i) => buildGameCardHTML(d, i)).join('')}</section>
 
     <div class="section-head">
       <h2>玩家热评</h2>
@@ -330,7 +342,7 @@ function renderDiscover() {
           </div>
           <p class="rf-text">${escapeHtml(review.text)}</p>
           <a class="rf-game" href="#/game/${demo.id}">
-            <img src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" />
+            <img src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" width="24" height="24" loading="lazy" decoding="async" />
             <span>${escapeHtml(demo.title)}</span>
           </a>
         </article>
@@ -374,6 +386,7 @@ function renderDiscover() {
   }
 
   startHeroTimer();
+  preloadImage(DEMOS[(heroIdx + 1) % DEMOS.length].cover);
 }
 
 function renderCharts() {
@@ -435,7 +448,7 @@ function renderCharts() {
             <article class="chart-row" data-prefetch="${demo.href}">
               <span class="chart-rank r-${idx + 1}">${idx + 1}</span>
               <a href="#/game/${demo.id}">
-                <img class="chart-icon" src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" />
+                <img class="chart-icon" src="${demo.icon}" alt="${escapeHtml(demo.shortTitle)}" width="54" height="54" loading="lazy" decoding="async" />
               </a>
               <div class="chart-info">
                 <a href="#/game/${demo.id}"><h3>${escapeHtml(demo.title)}</h3></a>
@@ -654,7 +667,7 @@ function renderGameDetail(gameId) {
     <section class="detail-hero">
       <img class="detail-hero-bg" src="${demo.cover}" alt="" />
       <div class="detail-hero-inner">
-        <img class="detail-icon" src="${demo.icon}" alt="${escapeHtml(demo.title)}" />
+        <img class="detail-icon" src="${demo.icon}" alt="${escapeHtml(demo.title)}" width="88" height="88" decoding="async" />
         <div class="detail-main">
           <h1>${escapeHtml(demo.title)}</h1>
           <div class="detail-dev">${escapeHtml(demo.developer)} · ${escapeHtml(demo.categoryLabel)}</div>
@@ -683,7 +696,7 @@ function renderGameDetail(gameId) {
               .map(
                 (s) => `
               <button type="button" class="gallery-item" data-lightbox="${s.url}" data-caption="${escapeHtml(s.caption)}">
-                <img src="${s.url}" alt="${escapeHtml(s.caption)}" />
+                <img src="${s.url}" alt="${escapeHtml(s.caption)}" loading="lazy" decoding="async" />
                 <span>${escapeHtml(s.caption)}</span>
               </button>
             `,
@@ -1078,7 +1091,7 @@ function renderSearchDropdown(q) {
         const { rating } = store.getComputedRating(d);
         return `
           <button type="button" class="search-item" data-search-go="${d.id}">
-            <img src="${d.icon}" alt="${escapeHtml(d.shortTitle)}" />
+            <img src="${d.icon}" alt="${escapeHtml(d.shortTitle)}" width="40" height="40" decoding="async" />
             <div class="search-item-info">
               <strong>${escapeHtml(d.title)}</strong>
               <span>${escapeHtml(d.categoryLabel)} · ${escapeHtml(d.genre)}</span>

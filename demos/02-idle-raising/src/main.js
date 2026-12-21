@@ -10,7 +10,7 @@ import {
 import { mountPerfHud } from '../../../shared/perf-hud.js';
 import { sound } from '../../../shared/sound.js';
 import { h5api } from '../../../shared/platform-sdk.js';
-import lunaIdolUrl from '../../../shared/art/luna-idol.jpg';
+import lunaIdolUrl from '../../../shared/art/luna-idol.webp';
 
 mountPerfHud({ engineLabel: 'Three.js PBR + Bloom' });
 
